@@ -15,7 +15,7 @@
 		"tag:brassberry": ["autogroup:admin", "tag:terraform"],
 
 		// Proxmox hypervisor (jonbonas), not a k8s node
-		"tag:proxmox": ["autogroup:admin"],
+		"tag:proxmox": ["autogroup:admin", "tag:terraform"],
 
 		// NixOS devbox
 		"tag:devbox": ["autogroup:admin", "tag:terraform"],
