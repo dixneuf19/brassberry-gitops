@@ -27,7 +27,7 @@ None. `openspec/specs/` holds nothing about mail yet.
 ## Impact
 
 - **Terraform (`terraform/cloudflare`, Burrito auto-apply):** a KV namespace, an account-owned API token for the Worker, `support_subaddress` on the zone, a cron trigger, new bindings on `cloudflare_workers_script.ragots`, `fossoyeur@` added to the `ragots` rules. `var.ragots_members` is removed.
-- **Cloudflare token used by Terraform:** needs "Account API Tokens Write" and "Workers KV Storage Write", added by Julen in the dashboard.
+- **Cloudflare token used by Terraform:** needs "Account API Tokens Write" and "Workers KV Storage Write", added by Julen in the dashboard. "Zone Edit", required to read and change the zone's Email Routing settings (subaddressing), is already there.
 - **Bitwarden:** `ragots-members` is deleted after the migration, with its `.envrc` export and ExternalSecret key.
 - **`contact@mangococo.fr`:** not touched. Its Worker, rule and Bitwarden map stay exactly as they are.
 - **Band:** a short how-to mail on the cimetière once it is live.

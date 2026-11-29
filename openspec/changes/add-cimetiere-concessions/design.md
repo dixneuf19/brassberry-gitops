@@ -151,7 +151,7 @@ Julen (`julen@loudnaround.org`, from a `plain_text` binding) gets one mail per c
 
 ## Migration Plan
 
-1. Julen adds "Account API Tokens Write" and "Workers KV Storage Write" to the token in `cloudflare-api-token`.
+1. Julen adds "Account API Tokens Write" and "Workers KV Storage Write" to the token in `cloudflare-api-token` ("Zone Edit", for the subaddressing setting, is already there).
 2. PR 1: KV namespace, subaddressing, the Worker reading the cimetière from KV with a fallback to the `MEMBERS` binding while the key is missing, `scripts/cimetiere.py`. Apply.
 3. `scripts/cimetiere.py import` copies the 10 members of `ragots-members` into `cimetiere`. A post to `cimetiere@` behaves as before.
 4. PR 2: fossoyeur, concessions, nicknames, registration, cron trigger, Worker token. Remove `MEMBERS`, `var.ragots_members`, `scripts/ragots.py`, the `.envrc` export and the ExternalSecret key. Apply, then delete `ragots-members` from Bitwarden.
