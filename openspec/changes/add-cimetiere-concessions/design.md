@@ -164,5 +164,5 @@ Rollback: before step 4, reverting PR 1 restores the Bitwarden path. After it, `
 ## Open Questions
 
 - Registers show `surnom <adresse>`: fine, or nicknames only, keeping addresses hidden from other members?
-- Concession members must already be in the cimetière (proposed above): agreed?
-- Should Julen also hear about `exhumer cimetiere` (proposed above), or only about entries?
+
+Settled with Julen on 2026-11-29: inviting someone who is not in the cimetière into a concession is refused; Julen is told about `exhumer cimetiere` as well as entries.
