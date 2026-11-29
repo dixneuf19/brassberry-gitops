@@ -3,7 +3,7 @@
 - [ ] 1.1 Julen adds "Account API Tokens Write" and "Workers KV Storage Write" to the token in `cloudflare-api-token` ("Zone Edit", needed for the Email Routing settings, was added on 2026-11-29)
 - [ ] 1.2 Check the Email Sending free allowance in the dashboard
 - [x] 1.3 Check that Email Sending accepts `cimetiere+<name>@mangococo.fr` and `fossoyeur@` as senders, and that `message.reply()` reaches the sender (throwaway Worker on `essai@`, 2026-11-28)
-- [ ] 1.4 Check that, with subaddressing on, the Worker sees `essai+x@` as `message.to`; delete the `essai@` Worker and rule afterwards
+- [x] 1.4 Check that, with subaddressing on, the Worker sees `essai+x@` as `message.to` (yes; `reply()` must send from a plain address); subaddressing switched back off, `essai@` Worker and rule deleted (2026-11-29)
 
 ## 2. Cimetière in KV (PR 1, terraform/cloudflare)
 

@@ -50,6 +50,8 @@ Alternatives considered:
 | `apero@cimetiere.mangococo.fr` | Email Routing on a subdomain needs its own MX setup, and the API marks subdomain routing deprecated |
 | `apero@mangococo.fr` through the catch-all | Concession names would compete with real addresses, and every spam address would reach the Worker |
 
+Tested on 2026-11-29 with subaddressing switched on for a few minutes: a mail to `essai+x@` reached the Worker of the `essai@` rule with `message.to` = `essai+x@mangococo.fr`, so the Worker reads the concession name from the recipient.
+
 Effect on `contact@`: with subaddressing on, `contact+x@` reaches the `contact@` Worker, which rejects it because `contact+x@` is not in its map. Today the disabled catch-all rejects it. Same outcome, no change to that Worker. `ragots+x@` is rejected by the router.
 
 ### One Worker, routed by recipient
@@ -109,7 +111,7 @@ Commands go in the mail body, one per line; the subject is ignored; matching ign
 
 One person per `enterrer` line. Any line that is not a command makes the whole answer the help text, quoting that line, and runs nothing. Reading stops at a signature (`-- `) or a quoted line (`>`). At most 10 commands per mail. A concession name is 2 to 32 characters of `a-z`, `0-9` and `-`; `cimetiere`, `ragots`, `fossoyeur` and `contact` are reserved.
 
-The fossoyeur answers with `message.reply()`, which can reach a sender who is not a verified address. Tested on 2026-11-28: a `reply()` with `In-Reply-To` and `References` set reached a Gmail-hosted sender. Senders on other providers (stricter DMARC) are covered by the acceptance tests.
+The fossoyeur answers with `message.reply()`, which can reach a sender who is not a verified address. Tested on 2026-11-28 and 2026-11-29: a `reply()` with `In-Reply-To` and `References` set reached a Gmail-hosted sender when sent from a plain address (`essai@`), and failed when sent from the plus address the mail came to (`essai+x@`). So `reply()` always sends from a plain address: `fossoyeur@` for commands. Concession copies go through the `send_email` binding, where a plus sender works. Senders on other providers (stricter DMARC) are covered by the acceptance tests.
 
 ### Privacy of concessions
 
