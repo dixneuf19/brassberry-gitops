@@ -54,6 +54,11 @@
       "enabled": false
     },
     {
+      "description": "The immich chart's shared image tag also feeds the machine-learning image, so a server digest appended to it would point ML at the wrong image",
+      "matchPackageNames": ["ghcr.io/immich-app/immich-server"],
+      "pinDigests": false
+    },
+    {
       "description": "devbox applies main within 15 minutes, so every nixos/ bump (lock refresh or nixpkgs branch) is reviewed by hand",
       "matchManagers": ["nix"],
       "groupName": "nixos",
