@@ -6,12 +6,12 @@ locals {
   terraform_account_permissions = [
     "Workers Scripts Write",
     "Email Routing Addresses Write",
+    "Email Sending Write",
   ]
   terraform_zone_permissions = [
     "Zone Read",
     "DNS Write",
     "Email Routing Rules Write",
-    "Email Sending Write",
   ]
 
   account_scope = "com.cloudflare.api.account"
