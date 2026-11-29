@@ -7,6 +7,10 @@ immich:
       strategy: Recreate
       containers:
         main:
+          image:
+            # Ahead of the chart's appVersion (v3.2.0) for the v3.4.0 advisories; drop once the chart catches up
+            # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
+            tag: v3.4.2
           env:
             DB_HOSTNAME: immich-rw
             DB_PORT: "5432"
@@ -40,6 +44,13 @@ immich:
 
   valkey:
     enabled: true
+    controllers:
+      main:
+        containers:
+          main:
+            image:
+              repository: docker.io/valkey/valkey
+              tag: 9.1.4-alpine@sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0
     persistence:
       data:
         type: persistentVolumeClaim
