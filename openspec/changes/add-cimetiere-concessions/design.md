@@ -69,7 +69,7 @@ Each copy of a concession post carries:
 
 The cimetière keeps today's headers.
 
-The `send_email` binding allows a single sender today, `cimetiere@`, and concessions appear at runtime. Preferred: drop `allowed_sender_addresses` (Email Sending still only signs for `mangococo.fr`). If Email Sending refuses a plus address as sender, fall back to `From: Cimetière · apero <cimetiere@mangococo.fr>` with `Reply-To: cimetiere+apero@mangococo.fr`; replies still reach the concession.
+The `send_email` binding allows a single sender today, `cimetiere@`, and concessions appear at runtime, so `allowed_sender_addresses` is dropped (Email Sending still only signs for `mangococo.fr`). Tested on 2026-11-28 with a throwaway Worker on `essai@`: a binding without `allowed_sender_addresses` delivered mail from `Cimetière · essai <cimetiere+essai@mangococo.fr>` and from `fossoyeur@mangococo.fr` to a verified address.
 
 ### KV layout
 
@@ -109,7 +109,7 @@ Commands go in the mail body, one per line; the subject is ignored; matching ign
 
 One person per `enterrer` line. Any line that is not a command makes the whole answer the help text, quoting that line, and runs nothing. Reading stops at a signature (`-- `) or a quoted line (`>`). At most 10 commands per mail. A concession name is 2 to 32 characters of `a-z`, `0-9` and `-`; `cimetiere`, `ragots`, `fossoyeur` and `contact` are reserved.
 
-The fossoyeur answers with `message.reply()`, which can reach a sender who is not a verified address. Implementation confirms the conditions `reply()` puts on the incoming mail (DMARC).
+The fossoyeur answers with `message.reply()`, which can reach a sender who is not a verified address. Tested on 2026-11-28: a `reply()` with `In-Reply-To` and `References` set reached a Gmail-hosted sender. Senders on other providers (stricter DMARC) are covered by the acceptance tests.
 
 ### Privacy of concessions
 
@@ -145,7 +145,6 @@ Julen (`julen@loudnaround.org`, from a `plain_text` binding) gets one mail per c
 
 - **Forged senders** can bury people or read registers as a member → accepted; every cimetière entry reaches Julen, who can undo it with the script.
 - **Members writing from another address** (an alias, a Gmail dot variant) are refused → the refusal says to be buried under that address too.
-- **Email Sending refuses plus-address senders** → fallback headers above.
 - **Email Sending free allowance** is not known yet → check before rollout; a post costs one send per member.
 - **Concession privacy depends on convention** for the account owner → stated in Non-Goals; tools and logs never show concessions.
 - **KV races** → accepted at band scale.

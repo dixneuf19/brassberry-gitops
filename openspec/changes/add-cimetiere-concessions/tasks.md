@@ -2,7 +2,8 @@
 
 - [ ] 1.1 Julen adds "Account API Tokens Write" and "Workers KV Storage Write" to the token in `cloudflare-api-token`
 - [ ] 1.2 Check the Email Sending free allowance in the dashboard
-- [ ] 1.3 Check whether Email Sending accepts `cimetiere+<name>@mangococo.fr` as sender, and the conditions of `message.reply()`; pick the header variant in design.md accordingly
+- [x] 1.3 Check that Email Sending accepts `cimetiere+<name>@mangococo.fr` and `fossoyeur@` as senders, and that `message.reply()` reaches the sender (throwaway Worker on `essai@`, 2026-11-28)
+- [ ] 1.4 Check that, with subaddressing on, the Worker sees `essai+x@` as `message.to`; delete the `essai@` Worker and rule afterwards
 
 ## 2. Cimetière in KV (PR 1, terraform/cloudflare)
 
@@ -23,7 +24,7 @@
 - [ ] 3.6 Address registration through the Cloudflare API on `enterrer cimetiere`; `cloudflare_account_token.fossoyeur` and its `secret_text` binding
 - [ ] 3.7 `pending` list, `scheduled()` handler and `cloudflare_workers_cron_trigger` every 15 minutes: welcome mail, notification, drop after 30 days; tests
 - [ ] 3.8 Notifications to Julen for cimetière entries, verifications, drops and exits only (`plain_text` binding for the address); no concession data in logs
-- [ ] 3.9 `fossoyeur@` added to the `ragots` rule set; `allowed_sender_addresses` changed per 1.3
+- [ ] 3.9 `fossoyeur@` added to the `ragots` rule set; `allowed_sender_addresses` removed from the `send_email` binding
 - [ ] 3.10 Remove `MEMBERS`, `var.ragots_members`, `scripts/ragots.py`, the `.envrc` export and the ExternalSecret key; update `README.md` and `CLAUDE.md`
 - [ ] 3.11 `terraform plan` shows no change to `contact@` resources; apply; delete `ragots-members` from Bitwarden
 
