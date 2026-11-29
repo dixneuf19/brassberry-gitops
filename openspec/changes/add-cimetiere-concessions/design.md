@@ -90,7 +90,7 @@ Nicknames sit in the same namespace under their own prefix: one binding, same li
 
 ### Nicknames
 
-Every cimetière member has a `surnom`: 2 to 24 characters, letters (accents allowed), digits, space and `-`, unique ignoring case and accents. It is given at burial in the cimetière and changed by its owner with `surnom <nouveau>`. The migrated members start with the part of their address before `@` until they choose one. Registers show `surnom <adresse>`, and `enterrer <concession>` accepts a nickname instead of an address.
+Every cimetière member has a `surnom`: 2 to 24 characters, letters (accents allowed), digits, space and `-`, unique ignoring case and accents. It is given at burial in the cimetière and changed by its owner with `surnom <nouveau>`. The migrated members start with the part of their address before `@` until they choose one. Members never see each other's addresses: registers show nicknames only, and `enterrer <concession>` takes a nickname, not an address (an address would let anyone test whether it is in the cimetière). Only `enterrer cimetiere` takes an address, the newcomer's.
 
 ### The fossoyeur speaks cemetery, in French
 
@@ -99,7 +99,7 @@ Commands go in the mail body, one per line; the subject is ignored; matching ign
 | Command | Meaning | Who |
 | --- | --- | --- |
 | `enterrer cimetiere <adresse> <surnom>` | Let someone into the cimetière | Cimetière members |
-| `enterrer <concession> <surnom ou adresse>` | Invite a cimetière member into a concession | Members of that concession |
+| `enterrer <concession> <surnom>` | Invite a cimetière member into a concession | Members of that concession |
 | `exhumer cimetiere` | Leave the cimetière and every concession | Cimetière members |
 | `exhumer <concession>` | Leave a concession; the last one out frees it | Members of that concession |
 | `acheter <concession>` | Create a concession, with you as its first member | Cimetière members |
@@ -163,6 +163,4 @@ Rollback: before step 4, reverting PR 1 restores the Bitwarden path. After it, `
 
 ## Open Questions
 
-- Registers show `surnom <adresse>`: fine, or nicknames only, keeping addresses hidden from other members?
-
-Settled with Julen on 2026-11-29: inviting someone who is not in the cimetière into a concession is refused; Julen is told about `exhumer cimetiere` as well as entries.
+None left. Settled with Julen on 2026-11-29: inviting someone who is not in the cimetière into a concession is refused; Julen is told about `exhumer cimetiere` as well as entries; registers show nicknames only, never addresses.

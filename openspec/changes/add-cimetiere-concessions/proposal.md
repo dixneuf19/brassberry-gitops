@@ -8,7 +8,7 @@
     - **The cimetière** is the common list everyone shares, at `cimetiere@mangococo.fr` (alias `ragots@`). Entry is restricted: only a member can bury someone there, and Julen is told about every entry.
     - **A concession** is a private sub-group of cimetière members, at `cimetiere+<concession>@mangococo.fr`. Members join by invitation from someone already inside. Nobody outside a concession can list it, read its members or learn it exists, and Julen is not told about it.
 - **The fossoyeur:** `fossoyeur@mangococo.fr` takes commands written in the mail body, in French cemetery words: `enterrer` someone in the cimetière or a concession, `exhumer` yourself, `acheter` a concession, read a `registre`, see your `plan`, choose your `surnom`. Anything it does not understand gets the help text back.
-- **Nicknames:** every cimetière member has a `surnom`, shown in the registers and usable instead of an address when inviting someone to a concession.
+- **Nicknames:** every cimetière member has a `surnom`. Registers show nicknames only and concession invitations use them, so members never see each other's addresses.
 - **All members in Workers KV:** the cimetière, the concessions and the nicknames live in KV, written by the Worker. The Bitwarden secret `ragots-members`, `TF_VAR_ragots_members` and `scripts/ragots.py` are deleted.
 - **Registration and welcome:** burying a new person in the cimetière registers their address with Cloudflare (verification required on the free plan); a 15-minute cron trigger welcomes them once they have verified.
 - **Subaddressing** is turned on for the zone, so `cimetiere+<concession>@` matches the existing `cimetiere@` rule.

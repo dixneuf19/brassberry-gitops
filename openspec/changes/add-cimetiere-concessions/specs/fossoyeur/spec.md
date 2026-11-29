@@ -38,15 +38,19 @@ The fossoyeur SHALL answer with the help text, quoting the first line it did not
 - **THEN** nothing changes and the reply asks for another nickname
 
 ### Requirement: Inviting into a concession
-`enterrer <concession> <nickname or address>` SHALL add a cimetière member to the concession when the sender is a member of that concession. Julen SHALL NOT be notified.
+`enterrer <concession> <nickname>` SHALL add the cimetière member with that nickname to the concession when the sender is a member of that concession. It SHALL NOT accept an address. Julen SHALL NOT be notified.
 
 #### Scenario: Invite by nickname
 - **WHEN** a member of `apero` sends `enterrer apero Ed`
 - **THEN** the member nicknamed `Ed` receives the next `apero` posts
 
 #### Scenario: Not in the cimetière
-- **WHEN** the person named is not a cimetière member
-- **THEN** nothing changes and the reply says to bury them in the cimetière first
+- **WHEN** no cimetière member has that nickname
+- **THEN** nothing changes and the reply says nobody in the cimetière has that nickname, and that a newcomer must be buried in the cimetière first
+
+#### Scenario: Address given
+- **WHEN** a member of `apero` sends `enterrer apero ed@x.org`
+- **THEN** nothing changes and the reply asks for a nickname, without saying whether that address is in the cimetière
 
 ### Requirement: Leaving
 `exhumer cimetiere` SHALL remove the sender from the cimetière and every concession, and notify Julen. `exhumer <concession>` SHALL remove the sender from that concession only, and SHALL free the name when the last member leaves. Members SHALL NOT be able to remove anyone else.
@@ -71,11 +75,11 @@ The fossoyeur SHALL answer with the help text, quoting the first line it did not
 - **THEN** nothing changes and both replies read "nom indisponible"
 
 ### Requirement: Registers and plan
-`registre` SHALL list the cimetière's members with their nicknames, to cimetière members. `registre <concession>` SHALL list that concession's members with their nicknames, to its members only. `plan` SHALL list the sender's own concessions.
+`registre` SHALL list the nicknames of the cimetière's members, to cimetière members. `registre <concession>` SHALL list the nicknames of that concession's members, to its members only. No register SHALL show an address. `plan` SHALL list the sender's own concessions.
 
 #### Scenario: Cimetière register
 - **WHEN** a cimetière member sends `registre`
-- **THEN** the reply lists every cimetière member as `nickname <address>`, marking those not verified yet
+- **THEN** the reply lists every cimetière member by nickname only, marking those not verified yet
 
 #### Scenario: Concession register
 - **WHEN** a member of `apero` sends `registre apero`
