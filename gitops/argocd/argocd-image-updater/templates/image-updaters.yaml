@@ -58,14 +58,6 @@ spec:
             helm:
               name: "generic.image.name"
               tag: "generic.image.tag"
-    - namePattern: "dank-face-slack-bot"
-      images:
-        - alias: "dank-face-slack-bot"
-          imageName: "ghcr.io/dixneuf19/dank-face-slack-bot:main"
-          manifestTargets:
-            helm:
-              name: "generic.image.name"
-              tag: "generic.image.tag"
     - namePattern: "dank-face-bot"
       images:
         - alias: "dank-face-bot"

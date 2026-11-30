@@ -61,11 +61,6 @@ applications:
     namespace: dank-face-bot
     path: gitops/dank-face-bot/dank-face-bot
 
-  - name: dank-face-slack-bot
-    namespace: dank-face-bot
-    path: gitops/dank-face-bot/dank-face-slack-bot
-    selfHeal: true
-
   - name: fuzzy-octo-disco
     namespace: dank-face-bot
     path: gitops/dank-face-bot/fuzzy-octo-disco
