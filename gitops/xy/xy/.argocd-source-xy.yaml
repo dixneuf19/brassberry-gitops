@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/dixneuf19/playground/xy
     forcestring: true
   - name: generic.image.tag
-    value: main@sha256:ae37dca66a0360663e237521b94ca0919eefa918ba9ceab59bec68bad6ffe772
+    value: main@sha256:d3ef3bc7f9cd70f4b4d9c145018fea780c57154c30fbfc2f87bd7c73d3d2730f
     forcestring: true
