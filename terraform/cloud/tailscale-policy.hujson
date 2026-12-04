@@ -6,11 +6,6 @@
 		"group:admin": ["dixneuf19@github"],
 	},
 
-	"hosts": {
-		// Proxmox host, outside the k8s cluster so not tagged tag:brassberry
-		"jonbonas": "100.64.245.66",
-	},
-
 	// Define the tags which can be applied to devices and by which users.
 	"tagOwners": {
 		// Carried only by the Terraform OAuth client, never by a device: it lets the
@@ -18,6 +13,9 @@
 		"tag:terraform": ["autogroup:admin"],
 
 		"tag:brassberry": ["autogroup:admin", "tag:terraform"],
+
+		// Proxmox hypervisor (jonbonas), not a k8s node
+		"tag:proxmox": ["autogroup:admin"],
 
 		// NixOS devbox
 		"tag:devbox": ["autogroup:admin", "tag:terraform"],
@@ -45,12 +43,12 @@
 		{
 			"action": "accept",
 			"src":    ["tag:devbox"],
-			"dst":    ["tag:brassberry:22,6443,8006"],
+			"dst":    ["tag:brassberry:22,6443"],
 		},
 		{
 			"action": "accept",
 			"src":    ["tag:devbox"],
-			"dst":    ["jonbonas:22,8006"],
+			"dst":    ["tag:proxmox:22,8006"],
 		},
 	],
 
@@ -81,13 +79,13 @@
 		},
 		{
 			"src":    "tag:devbox",
-			"accept": ["tag:brassberry:22", "tag:brassberry:6443", "tag:brassberry:8006"],
+			"accept": ["tag:brassberry:22", "tag:brassberry:6443"],
 			"deny":   ["tag:brassberry:80", "tag:brassberry:443"],
 		},
 		{
 			"src":    "tag:devbox",
-			"accept": ["jonbonas:22", "jonbonas:8006"],
-			"deny":   ["jonbonas:443"],
+			"accept": ["tag:proxmox:22", "tag:proxmox:8006"],
+			"deny":   ["tag:proxmox:443"],
 		},
 		{
 			"src":  "tag:brassberry",
