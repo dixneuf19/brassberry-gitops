@@ -6,6 +6,11 @@
 		"group:admin": ["dixneuf19@github"],
 	},
 
+	"hosts": {
+		// Proxmox host, outside the k8s cluster so not tagged tag:brassberry
+		"jonbonas": "100.64.245.66",
+	},
+
 	// Define the tags which can be applied to devices and by which users.
 	"tagOwners": {
 		// Carried only by the Terraform OAuth client, never by a device: it lets the
@@ -42,6 +47,11 @@
 			"src":    ["tag:devbox"],
 			"dst":    ["tag:brassberry:22,6443,8006"],
 		},
+		{
+			"action": "accept",
+			"src":    ["tag:devbox"],
+			"dst":    ["jonbonas:22,8006"],
+		},
 	],
 
 	// Define users and devices that can use Tailscale SSH.
@@ -73,6 +83,11 @@
 			"src":    "tag:devbox",
 			"accept": ["tag:brassberry:22", "tag:brassberry:6443", "tag:brassberry:8006"],
 			"deny":   ["tag:brassberry:80", "tag:brassberry:443"],
+		},
+		{
+			"src":    "tag:devbox",
+			"accept": ["jonbonas:22", "jonbonas:8006"],
+			"deny":   ["jonbonas:443"],
 		},
 		{
 			"src":  "tag:brassberry",
