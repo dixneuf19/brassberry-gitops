@@ -19,6 +19,15 @@ burrito:
         session:
           secure: true
 
+  controllers:
+    deployment:
+      # a repo clone blocks /healthz; a kill mid-clone leaves a broken clone in the emptyDir
+      livenessProbe:
+        timeoutSeconds: 10
+        failureThreshold: 6
+      readinessProbe:
+        timeoutSeconds: 10
+
   datastore:
     tls:
       enabled: true
