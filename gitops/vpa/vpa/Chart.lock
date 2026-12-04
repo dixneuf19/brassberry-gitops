@@ -1,6 +1,6 @@
 dependencies:
 - name: vpa
   repository: https://charts.fairwinds.com/stable
-  version: 5.2.0
-digest: sha256:921c193a65754be9dfa297d2f1c89c6da840b2dc6b7311f81fb1d556bd62db74
-generated: "2026-11-10T15:47:51.064967515Z"
+  version: 5.2.1
+digest: sha256:689f3c4dd987cdbd6cdbf278653d50deba9e2a4da5edc7c4b8e2e57b92f7ebf3
+generated: "2026-12-04T03:49:42.148644882Z"
