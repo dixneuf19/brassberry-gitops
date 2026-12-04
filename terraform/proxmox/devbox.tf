@@ -18,6 +18,7 @@ resource "proxmox_virtual_environment_download_file" "nixos_base_image" {
   decompression_algorithm = "zst"
   checksum                = local.nixos_base_sha256
   checksum_algorithm      = "sha256"
+  overwrite               = false
 }
 
 resource "proxmox_virtual_environment_file" "devbox_user_data" {
@@ -26,14 +27,14 @@ resource "proxmox_virtual_environment_file" "devbox_user_data" {
   node_name    = var.proxmox_node
 
   source_raw {
-    data = "#cloud-config\n${yamlencode({
+    data = sensitive("#cloud-config\n${yamlencode({
       hostname = "devbox"
       write_files = [{
         path        = "/var/lib/tailscale/authkey"
         permissions = "0600"
         content     = data.terraform_remote_state.cloud.outputs.devbox_tailscale_auth_key
       }]
-    })}"
+    })}")
     file_name = "devbox-user-data.yaml"
   }
 }
