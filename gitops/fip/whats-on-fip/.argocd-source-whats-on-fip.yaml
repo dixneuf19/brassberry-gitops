@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/dixneuf19/whats-on-fip
     forcestring: true
   - name: generic.image.tag
-    value: main@sha256:7b44affc715e266b587b7c4b4cc9e1211d69e606847394ab07923963e6d6947e
+    value: main@sha256:656325f103449a71bb49a6ed259c3ca9541139e794f0ba549983b53234f035f9
     forcestring: true
