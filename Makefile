@@ -1,6 +1,6 @@
 ANSIBLE_INVENTORY := ansible/hosts.yaml
 
-all: ping kernel-modules journald mounts nfs-server
+all: ping kernel-modules mounts nfs-server
 
 # Tailscale binary from PATH (works on macOS Homebrew, Linux, etc.)
 TS_BINARY := $(shell which tailscale)
@@ -37,9 +37,6 @@ mounts:
 # --- Cluster lifecycle playbooks (ansible/playbooks/cluster-*) ---
 kernel-modules:
 	ansible-playbook -i $(ANSIBLE_INVENTORY) ansible/playbooks/cluster-kernel-modules.yaml
-
-journald:
-	ansible-playbook -i $(ANSIBLE_INVENTORY) ansible/playbooks/cluster-journald.yaml
 
 upgrade:
 	ansible-playbook -i $(ANSIBLE_INVENTORY) ansible/playbooks/cluster-upgrade.yaml
