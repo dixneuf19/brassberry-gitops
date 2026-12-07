@@ -1,0 +1,33 @@
+#################################################
+# Cap the systemd journal size
+#################################################
+---
+- hosts: 'brassberry*:proxmox_workers'
+  become: true
+
+  tasks:
+    - name: Create the journald drop-in directory
+      file:
+        path: /etc/systemd/journald.conf.d
+        state: directory
+        mode: '0755'
+
+    - name: Cap the persistent journal at 500M
+      copy:
+        dest: /etc/systemd/journald.conf.d/size.conf
+        content: |
+          [Journal]
+          SystemMaxUse=500M
+        mode: '0644'
+      register: journald_conf
+      notify: Restart journald
+
+    - name: Vacuum the existing journal down to the cap
+      command: journalctl --vacuum-size=500M
+      when: journald_conf.changed
+
+  handlers:
+    - name: Restart journald
+      systemd:
+        name: systemd-journald
+        state: restarted
