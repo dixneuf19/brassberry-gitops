@@ -1,6 +1,6 @@
 dependencies:
 - name: burrito
   repository: oci://ghcr.io/padok-team/charts
-  version: 0.15.0
-digest: sha256:7ae38d368e48efce9070376ff4d933b3071ddc931973bc36db13a00136fc0874
-generated: "2026-11-08T11:43:56.618407313Z"
+  version: 0.16.0
+digest: sha256:7f75d3c6af7dc2f0673dd7da33948313819ffb1ed2573304947efff6dbc61903
+generated: "2026-12-11T22:15:32.267254553Z"
