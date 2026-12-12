@@ -1,6 +1,6 @@
 dependencies:
 - name: lyrion-music-server
   repository: oci://oci.trueforge.org/truecharts
-  version: 7.1.10
-digest: sha256:1306a59b534aac5e7817378e651b2546c8dcbd78850e77291cded0e31f368131
-generated: "2026-11-27T08:56:15.850515463Z"
+  version: 8.1.1
+digest: sha256:40da55a9f9881d25e5b96f6a4e8a636cff67afee8a83c54e8eecf69af3c2cbc9
+generated: "2026-12-12T10:23:32.901653221Z"
