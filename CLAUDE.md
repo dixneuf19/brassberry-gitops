@@ -116,6 +116,8 @@ A destination that already exists in Cloudflare (created by hand) needs an `impo
 
 All nodes (Pis, Proxmox, cloud VMs) are connected via Tailscale. The Ansible inventory resolves hostnames to Tailscale IPs using `ansible/scripts/tailscale-hostmap.py`.
 
+LAN addressing is static. Gateway, DNS and each node's IP live in `ansible/hosts.yaml` and are applied with `make lan-network`, which also stops cloud-init from rewriting netplan. `terraform/proxmox` (`lan_gateway`, `lan_dns_servers`) must hold the same values for newly created VMs.
+
 ## Prerequisites
 
 - `direnv` (for `.envrc` environment injection)

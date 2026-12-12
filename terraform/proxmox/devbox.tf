@@ -80,12 +80,12 @@ resource "proxmox_virtual_environment_vm" "devbox" {
     ip_config {
       ipv4 {
         address = "192.168.1.50/24"
-        gateway = "192.168.1.254"
+        gateway = var.lan_gateway
       }
     }
 
     dns {
-      servers = ["192.168.1.254", "1.1.1.1"]
+      servers = var.lan_dns_servers
     }
 
     user_data_file_id = proxmox_virtual_environment_file.devbox_user_data.id

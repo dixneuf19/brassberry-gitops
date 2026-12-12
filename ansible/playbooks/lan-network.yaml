@@ -1,0 +1,74 @@
+#################################################
+# LAN addressing: static IP, gateway and DNS
+# Gateway and DNS live in hosts.yaml (all.vars), IPs per host
+# cloud-init network rendering is disabled so a reboot or a stale
+# datasource cannot rewrite the netplan file
+#################################################
+---
+- hosts: 'brassberry*:proxmox_workers'
+  become: true
+  serial: 1
+
+  handlers:
+    - name: Apply netplan
+      ansible.builtin.shell: netplan generate && netplan apply
+
+  tasks:
+    - name: Stop cloud-init from rendering the network config
+      ansible.builtin.copy:
+        dest: /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+        content: "network: {config: disabled}\n"
+        mode: "0644"
+
+    - name: Write netplan config
+      ansible.builtin.template:
+        src: templates/netplan-lan.yaml.j2
+        dest: /etc/netplan/50-cloud-init.yaml
+        mode: "0600"
+        backup: true
+      notify: Apply netplan
+
+    - name: Apply now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Read default route
+      ansible.builtin.command: ip -4 route show default
+      register: default_route
+      changed_when: false
+      check_mode: false
+
+    - name: Check the default route uses the gateway
+      ansible.builtin.assert:
+        that: "'via ' ~ lan_gateway ~ ' ' in default_route.stdout"
+        fail_msg: "{{ default_route.stdout }}"
+
+- hosts: proxmox
+  become: true
+
+  handlers:
+    - name: Reload interfaces
+      ansible.builtin.command: ifreload -a
+
+  tasks:
+    - name: Set the vmbr0 gateway
+      ansible.builtin.lineinfile:
+        path: /etc/network/interfaces
+        regexp: '^(\s+)gateway\s+\S+\s*$'
+        line: '\1gateway {{ lan_gateway }}'
+        backrefs: true
+        backup: true
+      notify: Reload interfaces
+
+    - name: Apply now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Read default route
+      ansible.builtin.command: ip -4 route show default
+      register: default_route
+      changed_when: false
+      check_mode: false
+
+    - name: Check the default route uses the gateway
+      ansible.builtin.assert:
+        that: "'via ' ~ lan_gateway ~ ' ' in default_route.stdout"
+        fail_msg: "{{ default_route.stdout }}"
