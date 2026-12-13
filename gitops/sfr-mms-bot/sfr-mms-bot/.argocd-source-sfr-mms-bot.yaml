@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/dixneuf19/playground/sfr-mms-bot
     forcestring: true
   - name: generic.image.tag
-    value: main@sha256:f157c923e3211e06d3d16ce0c9b44ee892ced1d9a453ed89a1e06ec985a37ac0
+    value: main@sha256:9fafcab585862203c920051afd3f406edba569fc19014c8be508cd79c5aca827
     forcestring: true
