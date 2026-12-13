@@ -74,16 +74,35 @@ exact address listed. The members live in the Bitwarden secret
 Members share the destination addresses with the forwarding map, so each one
 verifies once, whichever feature added them first.
 
+## Tokens
+
+No Cloudflare token is stored for this root. Three kinds of token exist:
+
+| Token | Made by | Lives in | Used by |
+| --- | --- | --- | --- |
+| Admin (only "Account API Tokens Write") | Julen, once, in the dashboard | Bitwarden `cloudflare-token-admin` | `terraform/cloudflare-tokens` and `scripts/cf-token.py` |
+| Terraform | `terraform/cloudflare-tokens` | its S3 state | this root (remote state), locally and in Burrito |
+| Short-lived | `scripts/cf-token.py` | nowhere, deleted after use | direct API calls by people or agents |
+
+A permission this root needs goes in `terraform/cloudflare-tokens/tokens.tf`,
+applied by hand there before the change that needs it.
+
+For a direct API call, mint a token with only what the call needs; it is passed
+to the command as `CLOUDFLARE_API_TOKEN`, never printed, and deleted after:
+
+```bash
+./scripts/cf-token.py permissions email      # list permission group names
+./scripts/cf-token.py run --account "Email Routing Addresses Read" -- python3 check.py
+```
+
 ## One-time setup
 
-1. Create an API token in the Cloudflare dashboard (My Profile, API Tokens),
-   scoped to the account and the `mangococo.fr` zone:
-   - Account: Workers Scripts Edit, Email Routing Addresses Edit
-   - Zone: Zone Read, Email Routing Rules Edit, Email Sending Edit
-2. Apply `terraform/bitwarden` to create `cloudflare-api-token` and
-   `mangococo-email-forwards` (placeholder values)
-3. Write the real values: `bws secret list` to get the IDs, then
-   `bws secret edit <id> --value <token-or-json>`
+1. Create the admin token in the dashboard (Manage Account, Account API
+   Tokens) with the single permission "Account API Tokens Write", then
+   `bws secret create cloudflare-token-admin "<token>" <project id>`
+2. `terraform init && terraform apply` in `terraform/cloudflare-tokens`
+3. Apply `terraform/bitwarden` to create `mangococo-email-forwards`
+   (placeholder value), then `bws secret edit <id> --value '<json>'`
 4. `direnv reload`, then `terraform init && terraform plan` here
 5. If a dashboard rule already matches one of the source addresses, delete it
    or adopt it with an `import` block before applying (two literal rules on
