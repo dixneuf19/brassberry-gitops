@@ -1,0 +1,21 @@
+# Managed by ansible/playbooks/lan-network.yaml
+network:
+  version: 2
+  ethernets:
+    eth0:
+{% if lan_mac is defined %}
+      match:
+        macaddress: "{{ lan_mac }}"
+      set-name: eth0
+{% endif %}
+      dhcp4: false
+      addresses:
+        - {{ lan_ip }}/24
+      routes:
+        - to: default
+          via: {{ lan_gateway }}
+      nameservers:
+        addresses: {{ lan_dns | to_json }}
+{% if lan_dns_search is defined %}
+        search: {{ lan_dns_search | to_json }}
+{% endif %}

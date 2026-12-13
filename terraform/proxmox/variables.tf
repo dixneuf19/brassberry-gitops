@@ -50,3 +50,15 @@ variable "k8s_worker_disk_size" {
   type        = number
   default     = 200
 }
+
+variable "lan_gateway" {
+  description = "LAN gateway (Freebox), must match lan_gateway in ansible/hosts.yaml"
+  type        = string
+  default     = "192.168.1.254"
+}
+
+variable "lan_dns_servers" {
+  description = "LAN DNS servers, must match lan_dns in ansible/hosts.yaml"
+  type        = list(string)
+  default     = ["192.168.1.254", "1.1.1.1"]
+}

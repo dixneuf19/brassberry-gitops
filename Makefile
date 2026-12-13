@@ -27,6 +27,9 @@ reboot:
 tailscale:
 	ansible-playbook -i $(ANSIBLE_INVENTORY) ansible/playbooks/tailscale.yaml
 
+lan-network:
+	ansible-playbook -i $(ANSIBLE_INVENTORY) ansible/playbooks/lan-network.yaml
+
 # --- Raspberry Pi playbooks (ansible/playbooks/pi-*) ---
 jellyfin:
 	ansible-playbook -i $(ANSIBLE_INVENTORY) ansible/playbooks/pi-jellyfin.yaml
