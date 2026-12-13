@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/dixneuf19/soundhoard
     forcestring: true
   - name: generic.image.tag
-    value: main@sha256:1049cbbcf50edbcccee542b6e45c10391a8120fc5ab291abcb35e53985b503d7
+    value: main@sha256:812075952c6c2d29ff097f87d93c14134c31634b65732d626536b4c845e5cc5e
     forcestring: true
