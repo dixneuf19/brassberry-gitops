@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/dixneuf19/karaoke
     forcestring: true
   - name: generic.image.tag
-    value: main@sha256:f0ed8ec6775592e18836f4b06c74fe0c1128b3f0b9dc23adbd2efa7c750377f0
+    value: main@sha256:92afe79aad4b32bbdfca04bfd88eb1870343b38b006ecf7db31c9ad9ca0a375b
     forcestring: true
