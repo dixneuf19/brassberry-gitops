@@ -1,7 +1,7 @@
 {
   imports = [
     ./harness.nix
-    ./orchestrator.nix
+    ./rex-server.nix
     ./shell.nix
     ./work.nix
   ];
