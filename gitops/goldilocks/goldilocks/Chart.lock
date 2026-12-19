@@ -1,6 +1,6 @@
 dependencies:
 - name: goldilocks
   repository: https://charts.fairwinds.com/stable
-  version: 11.3.2
-digest: sha256:47d70512db25d53bf5dfebf557d5e387ee877031b5665c4638a536ed9bbf6819
-generated: "2026-12-04T00:07:44.130457766Z"
+  version: 11.3.3
+digest: sha256:ea9b5e584de20b839a2c05e5c4a0feaa3a29c67e182f54bd990f880f69b981b3
+generated: "2026-12-19T06:33:41.882056282Z"
