@@ -1,10 +1,10 @@
 {
-  "version": "2.1.352",
+  "version": "2.1.353",
   "platforms": {
     "linux-x64": {
       "binary": "claude.zst",
-      "checksum": "300b913d935ff95808859086b1e9c5649cc1218ff62ec6922085f005719eb5db",
-      "size": 128209291
+      "checksum": "95c3acaccb362875218c36a2bb9f8f3019a7b92298f9bedbbcfc1bc4fa561bb2",
+      "size": 129882976
     }
   }
 }
