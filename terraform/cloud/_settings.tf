@@ -13,7 +13,7 @@ terraform {
       source  = "go-gandi/gandi"
     }
     oci = {
-      version = "~> 9.0"
+      version = "~> 10.0"
       source  = "oracle/oci"
     }
 
