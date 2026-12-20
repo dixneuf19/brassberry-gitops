@@ -1,6 +1,0 @@
-dependencies:
-- name: base-helm-chart
-  repository: https://dixneuf19.github.io/helm-charts-repo/
-  version: 0.5.0
-digest: sha256:3e75fd126d5fe6115d60dc8f07e54b489cec385c13eb706d25d5189f16848372
-generated: "2026-11-30T09:31:53.390589626Z"

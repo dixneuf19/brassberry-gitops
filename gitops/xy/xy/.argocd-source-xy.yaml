@@ -1,8 +1,0 @@
-helm:
-  parameters:
-  - name: generic.image.name
-    value: ghcr.io/dixneuf19/playground/xy
-    forcestring: true
-  - name: generic.image.tag
-    value: main@sha256:76df0224c82b507c8e7f5da08527d08f106ff54a181be4cd479cce0b8751c04c
-    forcestring: true
