@@ -31,7 +31,7 @@ resource "proxmox_virtual_environment_file" "devbox_user_data" {
       write_files = [{
         path        = "/var/lib/tailscale/authkey"
         permissions = "0600"
-        content     = data.terraform_remote_state.cloud.outputs.devbox_tailscale_auth_key
+        content     = sensitive(data.terraform_remote_state.cloud.outputs.devbox_tailscale_auth_key)
       }]
     })}"
     file_name = "devbox-user-data.yaml"
