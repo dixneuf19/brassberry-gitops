@@ -209,6 +209,8 @@ applications:
   - name: lyrion-music-server
     namespace: lms
     path: gitops/lms/lyrion-music-server/
+    helm:
+      skipSchemaValidation: true
     ignoreDifferences:
       - group: apps
         kind: Deployment
@@ -218,6 +220,8 @@ applications:
   - name: radioyoshi
     namespace: lms-yoshi
     path: gitops/lms-yoshi/radioyoshi/
+    helm:
+      skipSchemaValidation: true
     ignoreDifferences:
       - group: apps
         kind: Deployment
@@ -314,4 +318,6 @@ applications:
   - name: immich
     namespace: immich
     path: gitops/immich/immich
+    helm:
+      skipSchemaValidation: true
     selfHeal: true
