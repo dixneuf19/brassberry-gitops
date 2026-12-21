@@ -8,3 +8,30 @@
       vars:
         # Example pulling the API key from the env vars on the host running Ansible
         tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
+
+- name: Start tailscaled once the network is online
+  hosts: all
+  become: true
+  tags: boot-order
+
+  tasks:
+    - name: Create the tailscaled drop-in directory
+      file:
+        path: /etc/systemd/system/tailscaled.service.d
+        state: directory
+        mode: '0755'
+
+    - name: Order tailscaled after network-online.target
+      copy:
+        dest: /etc/systemd/system/tailscaled.service.d/wait-online.conf
+        content: |
+          [Unit]
+          Wants=network-online.target
+          After=network-online.target
+        mode: '0644'
+      notify: Reload systemd
+
+  handlers:
+    - name: Reload systemd
+      systemd:
+        daemon_reload: true
