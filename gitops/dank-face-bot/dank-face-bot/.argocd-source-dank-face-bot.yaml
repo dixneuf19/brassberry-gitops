@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/dixneuf19/dank-face-bot
     forcestring: true
   - name: generic.image.tag
-    value: master@sha256:8704194501bead167cff8d86f98f1c15250d583fe59136dbc9168b4fca7fda48
+    value: master@sha256:3fdd5d0584a71d892b1ee3624320e1e7c61e33549eb338039f85ebb3f9f9b10f
     forcestring: true
