@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/dixneuf19/fuzzy-octo-disco
     forcestring: true
   - name: generic.image.tag
-    value: master@sha256:a024c447d412e59b998376e8a451ec861471c313698678d13d75b4570eb4522c
+    value: master@sha256:aaf21175faedab9af5231794e91deae190e996c9432d19aeff114aafa0241fe0
     forcestring: true
