@@ -57,7 +57,7 @@ resources:
     memory: 1Gi
   requests:
     cpu: 100m
-    memory: 256Mi
+    memory: 480Mi
 
 nodeSelector:
   kubernetes.io/hostname: k8s-worker-1

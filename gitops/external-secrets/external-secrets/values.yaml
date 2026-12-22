@@ -1,9 +1,18 @@
 external-secrets:
 
-  resources: {}
-    # requests:
-    #   cpu: 10m
-    #   memory: 32Mi
+  resources:
+    requests:
+      memory: 96Mi
+
+  webhook:
+    resources:
+      requests:
+        memory: 112Mi
+
+  certController:
+    resources:
+      requests:
+        memory: 208Mi
 
   serviceMonitor:
     # -- Specifies whether to create a ServiceMonitor resource for collecting Prometheus metrics

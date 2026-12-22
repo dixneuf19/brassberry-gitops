@@ -5,6 +5,9 @@ lyrion-music-server:
       # pod to the single VM worker. Must be null, not {}, to actually override.
       nodeSelector: null
   TZ: "Europe/Paris"
+  resources:
+    requests:
+      memory: 288Mi
   workload:
     main:
       podSpec:

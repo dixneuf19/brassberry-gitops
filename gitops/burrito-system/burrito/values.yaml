@@ -21,6 +21,9 @@ burrito:
 
   controllers:
     deployment:
+      resources:
+        requests:
+          memory: 144Mi
       # a repo clone blocks /healthz; a kill mid-clone leaves a broken clone in the emptyDir
       livenessProbe:
         timeoutSeconds: 10
@@ -32,6 +35,9 @@ burrito:
     tls:
       enabled: true
     deployment:
+      resources:
+        requests:
+          memory: 160Mi
       envFrom:
         - secretRef:
             name: burrito-datastore-s3
@@ -39,6 +45,10 @@ burrito:
             name: burrito-datastore-encryption-key
 
   server:
+    deployment:
+      resources:
+        requests:
+          memory: 64Mi
     ingress:
       enabled: true
       ingressClassName: traefik

@@ -37,7 +37,7 @@ spec:
                   key: uri
           resources:
             requests:
-              memory: "128Mi"
+              memory: "224Mi"
               cpu: "100m"
             limits:
               memory: "256Mi"
