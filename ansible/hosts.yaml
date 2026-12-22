@@ -4,20 +4,26 @@ all:
     ansible_ssh_user: dixneuf19
     disks: []
     is_raspberry: true
+    lan_gateway: 192.168.1.254
+    lan_dns: [192.168.1.254, 1.1.1.1]
 
 master:
   hosts:
     brassberry-24:
+      lan_ip: 192.168.1.24
 
 workers:
   hosts:
     brassberry-25:
+      lan_ip: 192.168.1.25
       disks:
       - name: tuyhoa_2T
         uuid: 2b0a49ce-d6c4-456d-a5a6-52850f9b0213
         type: EXT4
     brassberry-26:
+      lan_ip: 192.168.1.26
     brassberry-27:
+      lan_ip: 192.168.1.27
       disks:
       - name: magadi_3T
         uuid: E6504EF8504ECECD
@@ -29,6 +35,9 @@ proxmox_workers:
   hosts:
     k8s-worker-1:
       is_raspberry: false
+      lan_ip: 192.168.1.40
+      lan_mac: "bc:24:11:d3:18:34"
+      lan_dns_search: [tail960f.ts.net]
 
 proxmox:
   hosts:
