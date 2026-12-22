@@ -40,6 +40,13 @@ immich:
 
   valkey:
     enabled: true
+    controllers:
+      main:
+        containers:
+          main:
+            resources:
+              requests:
+                memory: 64Mi
     persistence:
       data:
         type: persistentVolumeClaim

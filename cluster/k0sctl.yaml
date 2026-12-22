@@ -52,3 +52,9 @@ spec:
             - brassberry.dixneuf19.fr
         telemetry:
           enabled: false
+        # "default" is the profile every node uses; kubelets read it at start only
+        workerProfiles:
+          - name: default
+            values:
+              systemReserved:
+                memory: 800Mi

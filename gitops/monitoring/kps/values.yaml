@@ -91,6 +91,9 @@ kube-prometheus-stack:
           datasource: Loki
 
     sidecar:
+      resources:
+        requests:
+          memory: 96Mi
       dashboards:
         provider:
           foldersFromFilesStructure: true
@@ -150,6 +153,11 @@ kube-prometheus-stack:
 
   kubeProxy:
     enabled: true
+  kube-state-metrics:
+    resources:
+      requests:
+        memory: 64Mi
+
   kubeStateMetrics:
     enabled: true
 

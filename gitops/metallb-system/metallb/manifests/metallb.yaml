@@ -1696,6 +1696,9 @@ spec:
         - name: METALLB_DEPLOYMENT
           value: controller
         image: quay.io/metallb/controller:v0.14.8
+        resources:
+          requests:
+            memory: 96Mi
         livenessProbe:
           failureThreshold: 3
           httpGet:
@@ -1793,6 +1796,9 @@ spec:
         - name: METALLB_ML_SECRET_KEY_PATH
           value: /etc/ml_secret_key
         image: quay.io/metallb/speaker:v0.14.8
+        resources:
+          requests:
+            memory: 80Mi
         livenessProbe:
           failureThreshold: 3
           httpGet:

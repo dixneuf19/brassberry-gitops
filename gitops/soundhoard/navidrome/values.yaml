@@ -5,6 +5,10 @@ navidrome:
     ND_SCANNER_SCHEDULE: "@every 15m"
     ND_PROMETHEUS_ENABLED: "false"
 
+  resources:
+    requests:
+      memory: 160Mi
+
   # SQLite must not live on NFS, and local-path pins it to this node
   nodeSelector:
     kubernetes.io/hostname: k8s-worker-1

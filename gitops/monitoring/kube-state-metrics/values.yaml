@@ -1,4 +1,7 @@
 kube-state-metrics:
+  resources:
+    requests:
+      memory: 64Mi
   prometheus:
     monitor:
       enabled: true
