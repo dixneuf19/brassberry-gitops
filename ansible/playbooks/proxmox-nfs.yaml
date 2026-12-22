@@ -22,6 +22,33 @@
         name: nfs-kernel-server
         enabled: yes
 
+    - name: Create the nfs-server drop-in directory
+      file:
+        path: /etc/systemd/system/nfs-server.service.d
+        state: directory
+        mode: '0755'
+
+    # rpc.nfsd can fail transiently on restart (ENOMEM seen on brassberry-25); retry with backoff, forever
+    - name: Restart nfs-server on failure
+      copy:
+        dest: /etc/systemd/system/nfs-server.service.d/restart.conf
+        content: |
+          [Unit]
+          StartLimitIntervalSec=0
+
+          [Service]
+          Restart=on-failure
+          RestartSec=30s
+          RestartSteps=5
+          RestartMaxDelaySec=10min
+        mode: '0644'
+      register: nfs_restart_conf
+
+    - name: Reload systemd
+      systemd:
+        daemon_reload: true
+      when: nfs_restart_conf.changed
+
     - name: Configure NFS exports
       lineinfile:
         line: "{{ item }} 192.168.1.0/24(rw,sync,no_root_squash)"

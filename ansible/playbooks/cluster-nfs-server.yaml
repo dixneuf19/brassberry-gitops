@@ -28,6 +28,35 @@
         enabled: yes
       when: "disks | length > 0"
 
+    - name: Create the nfs-server drop-in directory
+      file:
+        path: /etc/systemd/system/nfs-server.service.d
+        state: directory
+        mode: '0755'
+      when: "disks | length > 0"
+
+    # rpc.nfsd can fail with ENOMEM when restarted on a loaded Pi; retry with backoff, forever
+    - name: Restart nfs-server on failure
+      copy:
+        dest: /etc/systemd/system/nfs-server.service.d/restart.conf
+        content: |
+          [Unit]
+          StartLimitIntervalSec=0
+
+          [Service]
+          Restart=on-failure
+          RestartSec=30s
+          RestartSteps=5
+          RestartMaxDelaySec=10min
+        mode: '0644'
+      register: nfs_restart_conf
+      when: "disks | length > 0"
+
+    - name: Reload systemd
+      systemd:
+        daemon_reload: true
+      when: nfs_restart_conf.changed
+
     - name: Configure access rights
       file:
         path: "/mnt/{{item.name}}"
