@@ -6,6 +6,7 @@ import re
 import signal
 import subprocess
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 CONFIG = Path("/config")
@@ -65,9 +66,15 @@ def probe_loki():
     return bool(http_json(os.environ["LOKI_URL"] + "/loki/api/v1/labels?since=24h").get("data"))
 
 
-def probe_trivy():
-    kind = "vulnerabilityreports.aquasecurity.github.io"
-    return bool(kubectl("get", kind, "-A", "-o", "name").split())
+def renovate_prs():
+    url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/pulls?state=open&per_page=100"
+    now = datetime.now(timezone.utc)
+    # Anyone can open a PR on a public repository: keep only the ones of the bot
+    return [
+        f"- {(now - datetime.fromisoformat(pr['created_at'])).days} days: {pr['title']} (#{pr['number']})"
+        for pr in reversed(http_json(url))
+        if pr["user"]["login"] == "renovate[bot]"
+    ]
 
 
 def probe_sources():
@@ -75,7 +82,6 @@ def probe_sources():
         "Kubernetes": probe_kubernetes,
         "Prometheus": probe_prometheus,
         "Loki logs": probe_loki,
-        "Trivy reports": probe_trivy,
     }
     sources = {}
     for name, probe in probes.items():
@@ -87,7 +93,7 @@ def probe_sources():
     return sources
 
 
-def review(sources):
+def review(sources, updates):
     from holmes.config import Config
     from holmes.core.prompt import build_initial_ask_messages
     from holmes.core.tools import PrerequisiteCacheMode, ToolsetTag
@@ -112,7 +118,8 @@ def review(sources):
 
     status = "\n".join(f"- {name}: {state}" for name, state in sources.items())
     messages = build_initial_ask_messages(
-        f"Data sources of this run:\n{status}\n\n{(CONFIG / 'checks.md').read_text()}",
+        f"Data sources of this run:\n{status}\n\n"
+        f"Open Renovate PRs, oldest first:\n{updates}\n\n{(CONFIG / 'checks.md').read_text()}",
         None,
         ai.tool_executor,
         system_prompt_additions=(CONFIG / "system.md").read_text(),
@@ -133,10 +140,17 @@ def on_timeout(signum, frame):
 
 def main():
     report = {"sources": probe_sources()}
+    try:
+        updates = "\n".join(renovate_prs()) or "none"
+        report["sources"]["Renovate PRs"] = "ok"
+    except Exception as error:
+        print(f"source Renovate PRs: {error}", flush=True)
+        updates = "unknown"
+        report["sources"]["Renovate PRs"] = "missing"
     signal.signal(signal.SIGALRM, on_timeout)
     signal.alarm(int(os.environ["RUN_TIMEOUT_SECONDS"]))
     try:
-        report.update(review(report["sources"]))
+        report.update(review(report["sources"], updates))
     except Exception as error:
         print(f"review failed: {error!r}", flush=True)
         report["error"] = type(error).__name__

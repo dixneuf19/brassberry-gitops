@@ -8,10 +8,12 @@ One pod, two containers sharing a small volume:
 
 | Container | Has | Does |
 | --- | --- | --- |
-| `holmes` (`files/review.py`) | Mistral key, read-only ServiceAccount | Probes the data sources, runs Holmes with the prompts of `files/prompts/`, writes a report file |
+| `holmes` (`files/review.py`) | Mistral key, read-only ServiceAccount | Probes the data sources, lists the open Renovate PRs, runs Holmes with the prompts of `files/prompts/`, writes a report file |
 | `notify` (`files/notify.py`) | Telegram token and chat ID | Sends the report to the one configured chat |
 
 The first Telegram message is written by code, not by the model. It lists the sources without data and says when the review failed, so a quiet report is not mistaken for a safe one. **No message at all means the job did not run.**
+
+It produces no CVE list on purpose: staying up to date is the fix, so it reports the Renovate PRs that wait too long instead. Images that Renovate does not track are not covered.
 
 ## Safety
 

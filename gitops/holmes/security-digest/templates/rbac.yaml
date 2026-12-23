@@ -50,14 +50,6 @@ rules:
   - apiGroups: [argoproj.io]
     resources: [applications]
     verbs: [get, list]
-  - apiGroups: [aquasecurity.github.io]
-    resources:
-      - clustervulnerabilityreports
-      - configauditreports
-      - infraassessmentreports
-      - rbacassessmentreports
-      - vulnerabilityreports
-    verbs: [get, list]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
