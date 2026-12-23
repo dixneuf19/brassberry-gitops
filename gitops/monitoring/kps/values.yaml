@@ -81,10 +81,6 @@ kube-prometheus-stack:
           revision: 27
           datasource: Prometheus
       loki:
-        loki-promtail:
-          gnetId: 10880 # https://grafana.com/grafana/dashboards/10880-loki-promtail/
-          revision: 1
-          datasource: Prometheus
         loki-kubernetes-logs:
           gnetId: 15141 # https://grafana.com/grafana/dashboards/15141-kubernetes-service-logs
           revision: 1
