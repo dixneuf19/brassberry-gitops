@@ -1,0 +1,49 @@
+image:
+  repository: robustadev/holmes
+  tag: 0.50.0@sha256:4003351d21897f36d0b30b68a69574683f944246e018415bf90a600992de5a9a
+
+schedule: "30 7 * * *"
+timeZone: Europe/Paris
+
+model: mistral/mistral-5-nano
+reasoningEffort: low
+# Token budget of one run: at most maxSteps requests of contextTokens each
+maxSteps: 30
+contextTokens: 128000
+outputTokens: 16000
+toolResultTokens: 8000
+runTimeoutSeconds: 1200
+
+prometheus:
+  url: http://kps-kube-prometheus-stack-prometheus.monitoring:9090
+  namespace: monitoring
+  port: 9090
+loki:
+  url: http://loki.logging:3100
+  namespace: logging
+  port: 3100
+
+# Namespaces whose pod logs Holmes may read through the Kubernetes API
+logNamespaces:
+  - traefik
+
+kubernetesApi:
+  # kube-router filters after DNAT, so the endpoint behind the kubernetes Service must be allowed too
+  cidrs:
+    - 10.96.0.1/32
+    - 100.79.160.31/32
+  ports: [443, 6443]
+
+resources:
+  holmes:
+    requests:
+      cpu: 100m
+      memory: 384Mi
+    limits:
+      memory: 1Gi
+  notify:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 64Mi

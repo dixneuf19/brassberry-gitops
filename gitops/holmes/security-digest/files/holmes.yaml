@@ -1,0 +1,27 @@
+# review.py refuses to run if a toolset outside its own list is enabled
+max_steps: {{ .Values.maxSteps }}
+toolsets:
+  # Holmes turns these on by default
+  bash:
+    enabled: false
+  connectivity_check:
+    enabled: false
+  core_investigation:
+    enabled: false
+  internet:
+    enabled: false
+  skills:
+    enabled: false
+  kubernetes/core:
+    enabled: true
+  kubernetes/logs:
+    enabled: true
+  prometheus/metrics:
+    enabled: true
+    subtype: prometheus
+    config:
+      prometheus_url: {{ .Values.prometheus.url }}
+  grafana/loki:
+    enabled: true
+    config:
+      api_url: {{ .Values.loki.url }}

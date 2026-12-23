@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "security-digest.labels" . | nindent 4 }}
+data:
+  holmes.yaml: |
+    {{- tpl (.Files.Get "files/holmes.yaml") . | nindent 4 }}
+  {{- range list "review.py" "notify.py" "prompts/system.md" "prompts/checks.md" }}
+  {{ base . }}: |
+    {{- $.Files.Get (printf "files/%s" .) | nindent 4 }}
+  {{- end }}

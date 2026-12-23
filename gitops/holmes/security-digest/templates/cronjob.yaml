@@ -1,0 +1,142 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "security-digest.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  timeZone: {{ .Values.timeZone }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: {{ add .Values.runTimeoutSeconds 900 }}
+      template:
+        metadata:
+          labels:
+            {{- include "security-digest.selectorLabels" . | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ .Release.Name }}
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: holmes
+              image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+              command: [python, /config/review.py]
+              securityContext: &securityContext
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: HOLMES_MODEL
+                  value: {{ .Values.model }}
+                - name: REASONING_EFFORT
+                  value: {{ .Values.reasoningEffort }}
+                - name: OVERRIDE_MAX_CONTENT_SIZE
+                  value: {{ .Values.contextTokens | int | quote }}
+                - name: OVERRIDE_MAX_OUTPUT_TOKEN
+                  value: {{ .Values.outputTokens | int | quote }}
+                - name: TOOL_MAX_ALLOCATED_CONTEXT_WINDOW_TOKENS
+                  value: {{ .Values.toolResultTokens | int | quote }}
+                # Virtual memory, not resident: kubectl dies under the default of 800
+                - name: TOOL_MEMORY_LIMIT_MB
+                  value: "2000"
+                - name: HOLMES_TOOL_RESULT_STORAGE_ENABLED
+                  value: "false"
+                - name: LITELLM_LOCAL_MODEL_COST_MAP
+                  value: "True"
+                - name: LITELLM_LOCAL_ANTHROPIC_BETA_HEADERS
+                  value: "True"
+                - name: PROMETHEUS_URL
+                  value: {{ .Values.prometheus.url }}
+                - name: LOKI_URL
+                  value: {{ .Values.loki.url }}
+                - name: RUN_TIMEOUT_SECONDS
+                  value: {{ .Values.runTimeoutSeconds | int | quote }}
+              resources:
+                {{- toYaml .Values.resources.holmes | nindent 16 }}
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                - name: report
+                  mountPath: /report
+                - name: tmp
+                  mountPath: /tmp
+                # A file, not a variable: jq expressions written by the model can read the environment
+                - name: mistral
+                  mountPath: /secrets/mistral
+                - name: kube-api-access
+                  mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                  readOnly: true
+            - name: notify
+              image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+              command: [python, /config/notify.py]
+              securityContext: *securityContext
+              env:
+                - name: REPORT_TIMEOUT_SECONDS
+                  value: {{ add .Values.runTimeoutSeconds 300 | int | quote }}
+              resources:
+                {{- toYaml .Values.resources.notify | nindent 16 }}
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                - name: report
+                  mountPath: /report
+                  readOnly: true
+                - name: telegram
+                  mountPath: /secrets/telegram
+          volumes:
+            - name: config
+              configMap:
+                name: {{ .Release.Name }}
+            - name: report
+              emptyDir:
+                sizeLimit: 16Mi
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi
+            - name: mistral
+              secret:
+                secretName: {{ .Release.Name }}
+                items:
+                  - key: mistral-api-key
+                    path: api-key
+            - name: telegram
+              secret:
+                secretName: {{ .Release.Name }}
+                items:
+                  - key: telegram-token
+                    path: token
+                  - key: telegram-chat-id
+                    path: chat-id
+            - name: kube-api-access
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      path: token
+                      expirationSeconds: 3600
+                  - configMap:
+                      name: kube-root-ca.crt
+                      items:
+                        - key: ca.crt
+                          path: ca.crt
+                  - downwardAPI:
+                      items:
+                        - path: namespace
+                          fieldRef:
+                            fieldPath: metadata.namespace
