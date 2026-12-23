@@ -1,0 +1,54 @@
+falco:
+  nodeSelector:
+    kubernetes.io/hostname: k8s-worker-1
+
+  driver:
+    kind: modern_ebpf
+    modernEbpf:
+      leastPrivileged: true
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+
+  # The Falco image already ships the stable rules and the container plugin
+  falcoctl:
+    artifact:
+      install:
+        enabled: false
+      follow:
+        enabled: false
+
+  collectors:
+    containerEngine:
+      engines:
+        cri:
+          sockets: ["/run/k0s/containerd.sock"]
+        docker:
+          enabled: false
+        podman:
+          enabled: false
+        containerd:
+          enabled: false
+        lxc:
+          enabled: false
+        libvirt_lxc:
+          enabled: false
+        bpm:
+          enabled: false
+
+  metrics:
+    enabled: true
+  serviceMonitor:
+    create: true
+    interval: 60s
+
+  falco:
+    json_output: true
+    log_syslog: false
+    syslog_output:
+      enabled: false
