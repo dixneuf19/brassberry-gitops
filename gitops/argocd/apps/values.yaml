@@ -107,6 +107,17 @@ applications:
     path: gitops/monitoring/weather-exporter
 
   # =============================================================================
+  # Logging
+  # =============================================================================
+  - name: loki
+    namespace: logging
+    path: gitops/logging/loki
+
+  - name: alloy
+    namespace: logging
+    path: gitops/logging/alloy
+
+  # =============================================================================
   # Storage
   # =============================================================================
   - name: nfs-client-provisioner

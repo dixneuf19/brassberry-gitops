@@ -1,0 +1,8 @@
+apiVersion: v2
+name: alloy
+description: Grafana Alloy, ships pod logs to Loki
+version: 0.1.0
+dependencies:
+  - name: alloy
+    version: "1.17.0"
+    repository: https://grafana.github.io/helm-charts
