@@ -5,8 +5,7 @@ Review the security of the cluster over the last 24 hours. Go through every chec
 3. Access rights: ClusterRoleBindings and RoleBindings created in the last 24 hours, and any binding of cluster-admin to something other than a system component.
 4. Exposure: Services of type LoadBalancer or NodePort, Ingresses and Traefik IngressRoutes that are new or look unintended (dashboards, databases, admin pages). Certificates that are not Ready or expire within 14 days.
 5. Nodes: kernel and kubelet version of each node, and nodes that lag behind the others. With Prometheus, find the nodes that run an NFS server (node_nfsd_* metrics) or need a reboot, and say which kernel they run. A network service running in the kernel of an old node deserves a mention.
-6. Update hygiene: from the Renovate PRs above, the updates open for more than 14 days that matter most, meaning components reachable from the internet (ingress controller, exposed applications) or with high privileges (Kubernetes itself, Argo CD, storage, secrets, networking). Name at most 5, with their age. Do not list CVEs.
-7. Logs: with Loki, or else the pod logs of the traefik namespace, look for scans (bursts of 404 on paths such as /.env, /wp-login.php, /.git), repeated 401 or 403 from one address, and authentication failures.
+6. Logs: with Loki, or else the pod logs of the traefik namespace, look for scans (bursts of 404 on paths such as /.env, /wp-login.php, /.git), repeated 401 or 403 from one address, and authentication failures.
 
 Then write the report in plain text, at most 3000 characters, without Markdown, in this order:
 

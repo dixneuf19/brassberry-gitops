@@ -14,9 +14,6 @@ outputTokens: 16000
 toolResultTokens: 8000
 runTimeoutSeconds: 1200
 
-# Public repository whose open Renovate PRs are reviewed
-githubRepository: dixneuf19/brassberry-gitops
-
 prometheus:
   url: http://kps-kube-prometheus-stack-prometheus.monitoring:9090
   namespace: monitoring

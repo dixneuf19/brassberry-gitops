@@ -62,8 +62,6 @@ spec:
                   value: "True"
                 - name: LITELLM_LOCAL_ANTHROPIC_BETA_HEADERS
                   value: "True"
-                - name: GITHUB_REPOSITORY
-                  value: {{ .Values.githubRepository }}
                 - name: PROMETHEUS_URL
                   value: {{ .Values.prometheus.url }}
                 - name: LOKI_URL
