@@ -52,7 +52,8 @@ alloy:
         cpu: 50m
         memory: 128Mi
       limits:
-        memory: 256Mi
+        # The 461 MB binary is paged in under this limit: too low and the node thrashes its disk
+        memory: 768Mi
 
     configMap:
       content: '{{ include "logging.alloyConfig" . }}' # templates/_config.alloy
