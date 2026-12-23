@@ -54,4 +54,5 @@ alloy:
       limits:
         memory: 256Mi
 
-    # configMap.content is config.alloy, see the Makefile and gitops/argocd/apps/values.yaml
+    configMap:
+      content: '{{ include "logging.alloyConfig" . }}' # templates/_config.alloy

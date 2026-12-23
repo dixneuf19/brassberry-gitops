@@ -1,3 +1,5 @@
+// Helm template and valid Alloy config at once: values.yaml includes it by name
+// {{- define "logging.alloyConfig" }}
 discovery.kubernetes "pods" {
 	role = "pod"
 
@@ -95,3 +97,4 @@ loki.write "loki" {
 		url = "http://loki:3100/loki/api/v1/push"
 	}
 }
+// {{- end }}

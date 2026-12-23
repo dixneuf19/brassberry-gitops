@@ -116,10 +116,6 @@ applications:
   - name: alloy
     namespace: logging
     path: gitops/logging/alloy
-    helm:
-      fileParameters:
-        - name: alloy.alloy.configMap.content
-          path: config.alloy
 
   # =============================================================================
   # Storage
