@@ -17,10 +17,6 @@ alloy:
 
   controller:
     type: daemonset
-    tolerations:
-      - key: node-role.kubernetes.io/master
-        operator: Exists
-        effect: NoSchedule
     volumes:
       extra:
         - name: pod-logs
