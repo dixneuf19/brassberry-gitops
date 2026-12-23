@@ -1,0 +1,58 @@
+alloy:
+  crds:
+    create: false
+
+  # The chart's defaults can read every Secret in the cluster
+  rbac:
+    rules:
+      - apiGroups: [""]
+        resources: ["pods"]
+        verbs: ["get", "list", "watch"]
+    clusterRules:
+      - nonResourceURLs: ["/metrics"]
+        verbs: ["get"]
+
+  configReloader:
+    enabled: false
+
+  controller:
+    type: daemonset
+    tolerations:
+      - key: node-role.kubernetes.io/master
+        operator: Exists
+        effect: NoSchedule
+    volumes:
+      extra:
+        - name: pod-logs
+          hostPath:
+            path: /var/log/pods
+        # Read positions, so a restart does not send every file again
+        - name: data
+          hostPath:
+            path: /var/lib/alloy
+            type: DirectoryOrCreate
+
+  alloy:
+    enableReporting: false
+    storagePath: /var/lib/alloy
+    mounts:
+      extra:
+        - name: pod-logs
+          mountPath: /var/log/pods
+          readOnly: true
+        - name: data
+          mountPath: /var/lib/alloy
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+
+    configMap:
+      content: '{{ include "logging.alloyConfig" . }}' # templates/_config.alloy

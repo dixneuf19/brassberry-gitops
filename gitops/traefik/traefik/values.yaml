@@ -53,3 +53,14 @@ traefik:
 
   log:
     level: INFO
+
+  accessLog:
+    enabled: true
+    format: json
+    fields:
+      headers:
+        defaultMode: drop
+        names:
+          User-Agent: keep
+      queryParameters:
+        defaultMode: drop

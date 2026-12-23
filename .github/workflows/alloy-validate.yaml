@@ -1,0 +1,22 @@
+name: Alloy config validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - gitops/logging/alloy/**
+      - .github/workflows/alloy-validate.yaml
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate config.alloy with the chart's Alloy version
+        working-directory: gitops/logging/alloy
+        run: make dependency validate
