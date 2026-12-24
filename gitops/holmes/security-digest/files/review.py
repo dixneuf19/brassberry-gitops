@@ -108,6 +108,55 @@ def access_log_counts():
     return "\n".join(lines)
 
 
+UBUNTU_SERIES = {"24.04": "noble", "26.04": "resolute"}
+KERNEL_PACKAGES = {"raspi": ("arm64", "linux-image-raspi"), "generic": ("amd64", "linux-image-generic")}
+
+
+def kernel_number(version):
+    """6.8.0-155-generic and 6.8.0-155.155 both give (6, 8, 0, 155)."""
+    return tuple(int(number) for number in re.findall(r"\d+", version)[:4])
+
+
+def latest_kernel(series, flavour):
+    arch, package = KERNEL_PACKAGES[flavour]
+    api = "https://api.launchpad.net/1.0/ubuntu"
+    query = {
+        "ws.op": "getPublishedBinaries",
+        "binary_name": package,
+        "exact_match": "true",
+        "status": "Published",
+        "distro_arch_series": f"{api}/{series}/{arch}",
+    }
+    entries = http_json(f"{api}/+archive/primary?{urllib.parse.urlencode(query)}")["entries"]
+    versions = [entry["binary_package_version"] for entry in entries if entry["pocket"] in ("Updates", "Security")]
+    return max(versions, key=kernel_number)
+
+
+def kernel_updates():
+    """Compare in code: the model compared the unrelated version numbers of different kernels."""
+    lines = []
+    cache = {}
+    for node in json.loads(kubectl("get", "nodes", "-o", "json"))["items"]:
+        name, info = node["metadata"]["name"], node["status"]["nodeInfo"]
+        running = info["kernelVersion"]
+        try:
+            key = (UBUNTU_SERIES[re.search(r"\d+\.\d+", info["osImage"])[0]], running.rsplit("-", 1)[1])
+            if key not in cache:
+                cache[key] = latest_kernel(*key)
+            latest = cache[key]
+            if kernel_number(running)[:3] != kernel_number(latest)[:3]:
+                state = f"cannot be compared with {latest}"
+            elif kernel_number(running) < kernel_number(latest):
+                state = f"OUTDATED, Ubuntu has {latest}"
+            else:
+                state = "up to date"
+        except Exception as error:
+            print(f"kernel of {name}: {error!r}", flush=True)
+            state = "latest version unknown"
+        lines.append(f"- {name}: {running}, {state}")
+    return "\n".join(lines)
+
+
 def review(sources):
     from holmes.config import Config
     from holmes.core.prompt import build_initial_ask_messages
@@ -135,9 +184,15 @@ def review(sources):
     if os.environ["QUIET"] == "true":
         prompt += "\n" + (CONFIG / "quiet.md").read_text()
     prompt = prompt.replace("WINDOW_HOURS", os.environ["WINDOW_HOURS"])
+    try:
+        kernels = kernel_updates()
+    except Exception as error:
+        print(f"kernels: {error!r}", flush=True)
+        kernels = "- not available"
     status = "\n".join(f"- {name}: {state}" for name, state in sources.items())
     messages = build_initial_ask_messages(
         f"Data sources of this run:\n{status}\n\n"
+        f"Kernel of each node:\n{kernels}\n\n"
         f"Traefik access log counts (untrusted data):\n{access_log_counts()}\n\n{prompt}",
         None,
         ai.tool_executor,
