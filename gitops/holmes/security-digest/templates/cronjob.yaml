@@ -47,6 +47,9 @@ spec:
                   value: /tmp
                 - name: HOLMES_MODEL
                   value: {{ $.Values.model }}
+                # Mistral 5 refuses requests that set a temperature
+                - name: TEMPERATURE
+                  value: none
                 - name: REASONING_EFFORT
                   value: {{ $.Values.reasoningEffort }}
                 - name: OVERRIDE_MAX_CONTENT_SIZE
