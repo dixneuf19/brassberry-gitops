@@ -15,6 +15,15 @@ alloy:
   configReloader:
     enabled: false
 
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    metricRelabelings:
+      # One series per log file, renewed with every pod
+      - sourceLabels: [__name__]
+        regex: loki_source_file_(file_bytes|read_bytes|read_lines)_total
+        action: drop
+
   controller:
     type: daemonset
     volumes:

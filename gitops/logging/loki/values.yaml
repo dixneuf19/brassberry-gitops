@@ -63,6 +63,11 @@ loki:
   backend:
     replicas: 0
 
+  monitoring:
+    serviceMonitor:
+      enabled: true
+      interval: 30s
+
   ruler:
     enabled: false
   gateway:
