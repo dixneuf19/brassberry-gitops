@@ -58,6 +58,7 @@ def inline(text, bold=False):
 
 def format_line(line):
     line = cut(line.strip(), 1000)
+    line = re.sub(r"^(?:\d+[.)]|[-*])\s+[-*]\s+", "- ", line)
     heading = HEADINGS.get(line.strip("#*: ").upper())
     if heading:
         return f"\n<b>{heading}</b>"
