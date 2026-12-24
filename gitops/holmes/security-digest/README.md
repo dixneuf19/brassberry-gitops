@@ -23,7 +23,7 @@ It produces no CVE list on purpose: staying up to date is the fix.
 ## Safety
 
 - Logs and Kubernetes objects are untrusted text, so prompt injection is expected. The limits are in RBAC and code, not in the prompt.
-- The ClusterRole allows `get` and `list` on named resources: no Secrets, exec or proxy. Pod logs are limited to `logNamespaces`, but Loki, once deployed, serves the logs of every namespace.
+- The ClusterRole allows `get` and `list` on named resources: no Secrets, exec or proxy. Pod logs are limited to `logNamespaces`, but Loki serves the logs of every namespace.
 - `review.py` stops if Holmes enables a toolset outside its list (shell, internet, ...). Holmes turns some on by default, so expect this check to fail on some upgrades.
 - Text that looks like a credential is redacted before it goes to Mistral. This is best effort.
 - The NetworkPolicy allows DNS, the Kubernetes API, Prometheus, Loki and public addresses on port 443. It cannot filter by host name.
