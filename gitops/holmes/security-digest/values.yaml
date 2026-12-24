@@ -2,8 +2,18 @@ image:
   repository: robustadev/holmes
   tag: 0.50.0@sha256:4003351d21897f36d0b30b68a69574683f944246e018415bf90a600992de5a9a
 
-schedule: "30 7 * * *"
 timeZone: Europe/Paris
+runs:
+  # Full report, always sent
+  - name: security-digest
+    schedule: "30 7 * * *"
+    windowHours: 24
+    quiet: false
+  # Sent only when something in the window needs attention
+  - name: security-digest-watch
+    schedule: "30 1,13,19 * * *"
+    windowHours: 6
+    quiet: true
 
 model: mistral/mistral-5-nano
 reasoningEffort: low

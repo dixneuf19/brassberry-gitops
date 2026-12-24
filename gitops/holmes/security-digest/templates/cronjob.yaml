@@ -1,12 +1,14 @@
+{{- range .Values.runs }}
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: {{ .Release.Name }}
+  name: {{ .name }}
   labels:
-    {{- include "security-digest.labels" . | nindent 4 }}
+    {{- include "security-digest.labels" $ | nindent 4 }}
 spec:
-  schedule: {{ .Values.schedule | quote }}
-  timeZone: {{ .Values.timeZone }}
+  schedule: {{ .schedule | quote }}
+  timeZone: {{ $.Values.timeZone }}
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 3600
   successfulJobsHistoryLimit: 1
@@ -14,14 +16,14 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 0
-      activeDeadlineSeconds: {{ add .Values.runTimeoutSeconds 900 }}
+      activeDeadlineSeconds: {{ add $.Values.runTimeoutSeconds 900 }}
       template:
         metadata:
           labels:
-            {{- include "security-digest.selectorLabels" . | nindent 12 }}
+            {{- include "security-digest.selectorLabels" $ | nindent 12 }}
         spec:
           restartPolicy: Never
-          serviceAccountName: {{ .Release.Name }}
+          serviceAccountName: {{ $.Release.Name }}
           automountServiceAccountToken: false
           enableServiceLinks: false
           securityContext:
@@ -33,7 +35,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: holmes
-              image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+              image: {{ $.Values.image.repository }}:{{ $.Values.image.tag }}
               command: [python, /config/review.py]
               securityContext: &securityContext
                 allowPrivilegeEscalation: false
@@ -44,15 +46,15 @@ spec:
                 - name: HOME
                   value: /tmp
                 - name: HOLMES_MODEL
-                  value: {{ .Values.model }}
+                  value: {{ $.Values.model }}
                 - name: REASONING_EFFORT
-                  value: {{ .Values.reasoningEffort }}
+                  value: {{ $.Values.reasoningEffort }}
                 - name: OVERRIDE_MAX_CONTENT_SIZE
-                  value: {{ .Values.contextTokens | int | quote }}
+                  value: {{ $.Values.contextTokens | int | quote }}
                 - name: OVERRIDE_MAX_OUTPUT_TOKEN
-                  value: {{ .Values.outputTokens | int | quote }}
+                  value: {{ $.Values.outputTokens | int | quote }}
                 - name: TOOL_MAX_ALLOCATED_CONTEXT_WINDOW_TOKENS
-                  value: {{ .Values.toolResultTokens | int | quote }}
+                  value: {{ $.Values.toolResultTokens | int | quote }}
                 # Virtual memory, not resident: kubectl dies under the default of 800
                 - name: TOOL_MEMORY_LIMIT_MB
                   value: "2000"
@@ -63,13 +65,17 @@ spec:
                 - name: LITELLM_LOCAL_ANTHROPIC_BETA_HEADERS
                   value: "True"
                 - name: PROMETHEUS_URL
-                  value: {{ .Values.prometheus.url }}
+                  value: {{ $.Values.prometheus.url }}
                 - name: LOKI_URL
-                  value: {{ .Values.loki.url }}
+                  value: {{ $.Values.loki.url }}
+                - name: WINDOW_HOURS
+                  value: {{ .windowHours | quote }}
+                - name: QUIET
+                  value: {{ .quiet | quote }}
                 - name: RUN_TIMEOUT_SECONDS
-                  value: {{ .Values.runTimeoutSeconds | int | quote }}
+                  value: {{ $.Values.runTimeoutSeconds | int | quote }}
               resources:
-                {{- toYaml .Values.resources.holmes | nindent 16 }}
+                {{- toYaml $.Values.resources.holmes | nindent 16 }}
               volumeMounts:
                 - name: config
                   mountPath: /config
@@ -84,14 +90,16 @@ spec:
                   mountPath: /var/run/secrets/kubernetes.io/serviceaccount
                   readOnly: true
             - name: notify
-              image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+              image: {{ $.Values.image.repository }}:{{ $.Values.image.tag }}
               command: [python, /config/notify.py]
               securityContext: *securityContext
               env:
+                - name: QUIET
+                  value: {{ .quiet | quote }}
                 - name: REPORT_TIMEOUT_SECONDS
-                  value: {{ add .Values.runTimeoutSeconds 300 | int | quote }}
+                  value: {{ add $.Values.runTimeoutSeconds 300 | int | quote }}
               resources:
-                {{- toYaml .Values.resources.notify | nindent 16 }}
+                {{- toYaml $.Values.resources.notify | nindent 16 }}
               volumeMounts:
                 - name: config
                   mountPath: /config
@@ -103,7 +111,7 @@ spec:
           volumes:
             - name: config
               configMap:
-                name: {{ .Release.Name }}
+                name: {{ $.Release.Name }}
             - name: report
               emptyDir:
                 sizeLimit: 16Mi
@@ -112,13 +120,13 @@ spec:
                 sizeLimit: 256Mi
             - name: mistral
               secret:
-                secretName: {{ .Release.Name }}
+                secretName: {{ $.Release.Name }}
                 items:
                   - key: mistral-api-key
                     path: api-key
             - name: telegram
               secret:
-                secretName: {{ .Release.Name }}
+                secretName: {{ $.Release.Name }}
                 items:
                   - key: telegram-token
                     path: token
@@ -140,3 +148,4 @@ spec:
                         - path: namespace
                           fieldRef:
                             fieldPath: metadata.namespace
+{{- end }}

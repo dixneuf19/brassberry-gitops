@@ -104,9 +104,13 @@ def review(sources):
     completion = ai.llm.completion
     ai.llm.completion = lambda messages, *args, **kwargs: completion(redact(messages), *args, **kwargs)
 
+    prompt = (CONFIG / "checks.md").read_text()
+    if os.environ["QUIET"] == "true":
+        prompt += "\n" + (CONFIG / "quiet.md").read_text()
+    prompt = prompt.replace("WINDOW_HOURS", os.environ["WINDOW_HOURS"])
     status = "\n".join(f"- {name}: {state}" for name, state in sources.items())
     messages = build_initial_ask_messages(
-        f"Data sources of this run:\n{status}\n\n{(CONFIG / 'checks.md').read_text()}",
+        f"Data sources of this run:\n{status}\n\n{prompt}",
         None,
         ai.tool_executor,
         system_prompt_additions=(CONFIG / "system.md").read_text(),

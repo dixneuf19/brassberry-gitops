@@ -46,6 +46,16 @@ def render(report):
     return "\n".join(lines), report.get("text") or "(empty report)"
 
 
+def nothing_new(report):
+    """True only when a run that really looked at the cluster found nothing."""
+    return (
+        "error" not in report
+        and report.get("tool_calls", 0) > 0
+        and report.get("sources", {}).get("Kubernetes") == "ok"
+        and (report.get("text") or "").strip(" .\n") == "NOTHING NEW"
+    )
+
+
 def send(text, preformatted=False):
     token = (SECRETS / "token").read_text().strip()
     body = {
@@ -77,7 +87,11 @@ def send(text, preformatted=False):
 
 
 def main():
-    header, text = render(wait_for_report(int(os.environ["REPORT_TIMEOUT_SECONDS"])))
+    report = wait_for_report(int(os.environ["REPORT_TIMEOUT_SECONDS"]))
+    if os.environ["QUIET"] == "true" and nothing_new(report):
+        print("nothing new, no message sent", flush=True)
+        return
+    header, text = render(report)
     send(header)
     text = text.strip()
     limit = MESSAGE_LENGTH * MAX_MESSAGES

@@ -7,7 +7,7 @@ metadata:
 data:
   holmes.yaml: |
     {{- tpl (.Files.Get "files/holmes.yaml") . | nindent 4 }}
-  {{- range list "review.py" "notify.py" "prompts/system.md" "prompts/checks.md" }}
+  {{- range list "review.py" "notify.py" "prompts/system.md" "prompts/checks.md" "prompts/quiet.md" }}
   {{ base . }}: |
     {{- $.Files.Get (printf "files/%s" .) | nindent 4 }}
   {{- end }}

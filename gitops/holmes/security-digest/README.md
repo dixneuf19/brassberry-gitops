@@ -1,6 +1,11 @@
 # security-digest
 
-A daily CronJob that runs [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) on Mistral 5 Nano to review the security of the cluster, and sends the result to Telegram. It only reads: it fixes nothing and opens no PR.
+CronJobs that run [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) on Mistral 5 Nano to review the security of the cluster, and send the result to Telegram. They only read: they fix nothing and open no PR.
+
+| CronJob | When | Looks at | Sends |
+| --- | --- | --- | --- |
+| `security-digest` | 07:30 | the last 24 hours and standing problems | always |
+| `security-digest-watch` | 13:30, 19:30, 01:30 | the last 6 hours | only when something needs attention, or when the run failed |
 
 ## How it works
 
@@ -11,7 +16,7 @@ One pod, two containers sharing a small volume:
 | `holmes` (`files/review.py`) | Mistral key, read-only ServiceAccount | Probes the data sources, runs Holmes with the prompts of `files/prompts/`, writes a report file |
 | `notify` (`files/notify.py`) | Telegram token and chat ID | Sends the report to the one configured chat |
 
-The first Telegram message is written by code, not by the model. It lists the sources without data and says when the review failed, so a quiet report is not mistaken for a safe one. **No message at all means the job did not run.**
+The first Telegram message is written by code, not by the model. It lists the sources without data and says when the review failed, so a quiet report is not mistaken for a safe one. **No message at 07:30 means the job did not run.** The other runs are silent when the model finds nothing.
 
 It produces no CVE list on purpose: staying up to date is the fix.
 
@@ -39,4 +44,4 @@ kubectl --context brassberry-k0s -n holmes create job --from=cronjob/security-di
 
 ## Cost
 
-`maxSteps`, `contextTokens` and `outputTokens` bound a run to about $0.55 at the Mistral 5 Nano prices of December 2026. Set a monthly spending limit in the Mistral console as well.
+`maxSteps`, `contextTokens` and `outputTokens` bound a run to about $0.55, so four runs to about $2.20 a day, at the Mistral 5 Nano prices of December 2026. Set a monthly spending limit in the Mistral console as well.
