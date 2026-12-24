@@ -6,7 +6,7 @@ metadata:
     {{- include "security-digest.labels" . | nindent 4 }}
 automountServiceAccountToken: false
 ---
-# No Secrets, ConfigMaps, exec, proxy or write verbs
+# No Secrets, exec, proxy or write verbs
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -16,6 +16,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources:
+      - configmaps
       - endpoints
       - events
       - namespaces
