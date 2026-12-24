@@ -70,6 +70,10 @@ kube-prometheus-stack:
           gnetId: 17346 # https://grafana.com/grafana/dashboards/17346-traefik-official-standalone-dashboard
           revision: 9
           datasource: Prometheus
+        traefik-access-logs:
+          gnetId: 17501 # https://grafana.com/grafana/dashboards/17501-traefik-on-k8s-via-loki
+          revision: 1
+          datasource: Loki
       vpa:
         vpa-recommendations:
           gnetId: 14588 # https://grafana.com/grafana/dashboards/14588-vpa-recommendations
@@ -81,6 +85,12 @@ kube-prometheus-stack:
           revision: 27
           datasource: Prometheus
       loki:
+        loki-metrics:
+          gnetId: 19772 # https://grafana.com/grafana/dashboards/19772-loki2-0-global-metrics
+          revision: 1
+          datasource:
+            - name: DS_PROMETHEUS
+              value: prometheus
         loki-kubernetes-logs:
           gnetId: 15141 # https://grafana.com/grafana/dashboards/15141-kubernetes-service-logs
           revision: 1
