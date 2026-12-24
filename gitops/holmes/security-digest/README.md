@@ -18,6 +18,8 @@ One pod, two containers sharing a small volume:
 
 The first Telegram message is written by code, not by the model. It lists the sources without data and says when the review failed, so a quiet report is not mistaken for a safe one. **No message at 07:30 means the job did not run.** The other runs are silent when the model finds nothing.
 
+Every report is also written to the log of the `notify` container, so it can be found in Loki: `{namespace="holmes", container="notify"}`.
+
 It produces no CVE list on purpose: staying up to date is the fix.
 
 ## Safety
