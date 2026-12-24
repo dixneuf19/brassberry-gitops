@@ -1,7 +1,9 @@
 """Send the report to one Telegram chat. Nothing the model writes can change the recipient."""
 
+import html
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -11,8 +13,17 @@ from pathlib import Path
 REPORT = Path("/report/report.json")
 SECRETS = Path("/secrets/telegram")
 API = os.environ.get("TELEGRAM_API", "https://api.telegram.org")
-MESSAGE_LENGTH = 4000
+MESSAGE_LENGTH = 3500
 MAX_MESSAGES = 3
+
+HEADINGS = {
+    "FIX FIRST": "🔴 Fix first",
+    "CHANGED": "🔄 Changed",
+    "SUSPICIOUS": "👀 Suspicious",
+    "NOT CHECKED": "❔ Not checked",
+}
+# Anything Telegram could turn into a link: names with a dot, slash, colon or @, mentions, commands
+CODE = re.compile(r"((?:[^\s(\[]*\w[./:@]+\w|[@/]\w)[^\s)\]]*)")
 
 
 def wait_for_report(timeout):
@@ -24,26 +35,69 @@ def wait_for_report(timeout):
     return {"error": "no report was written (crash, out of memory or timeout)"}
 
 
-def render(report):
-    """Return the header, written by this script only, and the text of the model."""
+def cut(text, limit):
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
+def inline(text, bold=False):
+    """Escape a line, and show names, paths and addresses as code.
+
+    Telegram makes no links in code: log lines can carry attacker URLs.
+    """
+    parts = []
+    for index, part in enumerate(CODE.split(text.replace("**", "").replace("`", ""))):
+        if not part:
+            continue
+        if index % 2:
+            name = part.rstrip(".,;:!?)")
+            parts.append(f"<code>{html.escape(name)}</code>{html.escape(part[len(name):])}")
+        else:
+            parts.append(f"<b>{html.escape(part)}</b>" if bold else html.escape(part))
+    return "".join(parts)
+
+
+def format_line(line):
+    line = cut(line.strip(), 1000)
+    heading = HEADINGS.get(line.strip("#*: ").upper())
+    if heading:
+        return f"\n<b>{heading}</b>"
+    if re.match(r"\d+[.)] ", line):
+        return "\n" + inline(line, bold=True)
+    if label := re.match(r"(Why|Do): ", line):
+        return f"<i>{label[1]}:</i> {inline(line[label.end():])}"
+    if line.startswith(("- ", "* ")):
+        return "• " + inline(line[2:])
+    return inline(line)
+
+
+def render(report, quiet):
+    """Return the message as Telegram HTML. The model only controls the text of the sections."""
+    title = "Security alert, last hours" if quiet else "Security digest"
+    lines = [f"🛡 <b>{title}</b>, {time.strftime('%d %b %H:%M')} UTC"]
     sources = report.get("sources", {})
     down = [f"{name} ({state})" for name, state in sources.items() if state != "ok"]
-    lines = ["Security digest " + time.strftime("%Y-%m-%d")]
-    if not sources:
-        lines.append("Sources: unknown")
-    elif down:
-        lines.append("INCOMPLETE, sources without data: " + ", ".join(down))
-    else:
-        lines.append("Sources: all answered")
+    if down:
+        lines.append("⚠️ Incomplete, no data from: " + html.escape(", ".join(down)))
     if "error" in report:
-        lines.append("REVIEW FAILED, nothing was checked: " + report["error"])
-        return "\n".join(lines), ""
-    tools = report.get("tool_calls", 0)
-    lines.append(f"{tools} tool calls, {report.get('input_tokens')} tokens in, {report.get('output_tokens')} out")
-    if not tools:
-        lines.append("NOT RELIABLE: the model answered without looking at the cluster")
-    lines.append("The text below is written by an AI model, verify before acting.")
-    return "\n".join(lines), report.get("text") or "(empty report)"
+        lines.append("❌ The review failed, nothing was checked: " + html.escape(report["error"]))
+        return "\n".join(lines)
+    if not report.get("tool_calls"):
+        lines.append("⚠️ Not reliable: the model answered without looking at the cluster")
+    text = report.get("text") or "(empty report)"
+    lines += [format_line(line) for line in text.splitlines() if line.strip()]
+    tokens = (report.get("input_tokens") or 0) + (report.get("output_tokens") or 0)
+    lines.append(f"\n<i>Written by an AI, check before acting. {report.get('tool_calls', 0)} queries, {tokens // 1000}k tokens.</i>")
+    return "\n".join(lines)
+
+
+def split(message):
+    """Cut between lines only: every line closes its own tags."""
+    chunks = [""]
+    for line in message.split("\n"):
+        if len(chunks[-1]) + len(line) > MESSAGE_LENGTH:
+            chunks.append("")
+        chunks[-1] += line + "\n"
+    return chunks[:MAX_MESSAGES]
 
 
 def nothing_new(report):
@@ -56,17 +110,15 @@ def nothing_new(report):
     )
 
 
-def send(text, preformatted=False):
+def send(text):
+    """Send one message. Return False if Telegram refuses its formatting."""
     token = (SECRETS / "token").read_text().strip()
     body = {
         "chat_id": (SECRETS / "chat-id").read_text().strip(),
         "text": text,
+        "parse_mode": "HTML",
         "link_preview_options": {"is_disabled": True},
     }
-    if preformatted:
-        # Telegram makes no links in preformatted text: log lines can carry attacker URLs
-        length = len(text.encode("utf-16-le")) // 2
-        body["entities"] = [{"type": "pre", "offset": 0, "length": length}]
     request = urllib.request.Request(
         f"{API}/bot{token}/sendMessage",
         data=json.dumps(body).encode(),
@@ -75,9 +127,11 @@ def send(text, preformatted=False):
     for attempt in range(5):
         try:
             urllib.request.urlopen(request, timeout=30).close()
-            return
+            return True
         except urllib.error.HTTPError as error:
             print(f"Telegram answered {error.code}", flush=True)
+            if error.code == 400:
+                return False
             if error.code not in (429, 500, 502, 503, 504):
                 break
         except OSError as error:
@@ -88,17 +142,15 @@ def send(text, preformatted=False):
 
 def main():
     report = wait_for_report(int(os.environ["REPORT_TIMEOUT_SECONDS"]))
-    if os.environ["QUIET"] == "true" and nothing_new(report):
+    quiet = os.environ["QUIET"] == "true"
+    if quiet and nothing_new(report):
         print("nothing new, no message sent", flush=True)
         return
-    header, text = render(report)
-    send(header)
-    text = text.strip()
-    limit = MESSAGE_LENGTH * MAX_MESSAGES
-    if len(text) > limit:
-        text = text[: limit - 20] + "\n[report cut]"
-    for start in range(0, len(text), MESSAGE_LENGTH):
-        send(text[start : start + MESSAGE_LENGTH], preformatted=True)
+    for chunk in split(render(report, quiet)):
+        if not send(chunk):
+            plain = html.unescape(re.sub(r"<[^>]+>", "", chunk))
+            if not send(f"<pre>{html.escape(plain)}</pre>"):
+                sys.exit("message refused")
 
 
 if __name__ == "__main__":
