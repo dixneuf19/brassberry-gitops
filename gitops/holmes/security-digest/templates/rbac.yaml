@@ -43,7 +43,7 @@ rules:
     resources: [clusterrolebindings, clusterroles, rolebindings, roles]
     verbs: [get, list]
   - apiGroups: [traefik.io]
-    resources: [ingressroutes, ingressroutetcps, ingressrouteudps]
+    resources: [ingressroutes, ingressroutetcps, ingressrouteudps, middlewares]
     verbs: [get, list]
   - apiGroups: [cert-manager.io]
     resources: [certificates]
