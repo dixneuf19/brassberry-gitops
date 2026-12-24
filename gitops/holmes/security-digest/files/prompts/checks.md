@@ -5,10 +5,7 @@ Review the security of the cluster over the last WINDOW_HOURS hours. Go through 
 3. Access rights: ClusterRoleBindings and RoleBindings created in the last WINDOW_HOURS hours, and any binding of cluster-admin to something other than a system component.
 4. Exposure: Services of type LoadBalancer or NodePort, Ingresses and Traefik IngressRoutes that are new or look unintended (dashboards, databases, admin pages). Certificates that are not Ready or expire within 14 days.
 5. Nodes: kernel and kubelet version of each node, and nodes that lag behind the others. List every NFS server with its kernel using this PromQL query, and mention each one that runs an older kernel than the others or than its peers: node_nfsd_server_threads * on(instance) group_left(nodename, release) node_uname_info
-6. Logs: with Loki, look for scans, repeated 401 or 403, and authentication failures. Traefik access logs are JSON, for example:
-   topk(15, sum by (RequestHost, DownstreamStatus) (count_over_time({namespace="traefik"} | json | DownstreamStatus=~"401|403|404" [WINDOW_HOURSh])))
-   topk(15, sum by (RequestHost, RequestPath, DownstreamStatus) (count_over_time({namespace="traefik"} |~ "\\.env|\\.git|wp-login" | json [WINDOW_HOURSh])))
-   Labels made by "| json" have underscores instead of hyphens: request_User_Agent. A query may not return more than 500 series, so group by few labels and use topk.
+6. Logs: the access log counts above cover the whole period (top 15 of each), do not count again. Use Loki to look into what stands out there, and for authentication failures in the other namespaces. Loki rules: write regular expressions between backticks, select all namespaces with {namespace=~".+"}, and do not use topk or count_over_time over a long period. Skip the namespace holmes: it holds your own past reports.
 
 Facts about this cluster, so that you do not report them:
 
@@ -16,6 +13,8 @@ Facts about this cluster, so that you do not report them:
 - ClientHost is an address inside the cluster, not the visitor. The source of a request is unknown.
 - Scans of public sites that got 400, 401, 403 or 404 are normal background noise: one line with the total is enough.
 - A site that answers 200 with the same size for every path is a web app that serves its home page. It is not a finding. Compare DownstreamContentSize between paths first.
+- The echo and whoami sites are test apps that answer 200 to everything with the content of the request.
+- Images under ghcr.io/dixneuf19 are built by the owner from public repositories. A moving tag on them is a choice.
 - The /api/webhook Ingresses of Burrito and Argo CD have no basic auth on purpose: a webhook secret authenticates them.
 
 Then write the report for a phone screen, for a reader with little time: plain words, short sentences, at most 1500 characters in total. Leave out everything that is normal or expected. Use exactly this layout, without Markdown:

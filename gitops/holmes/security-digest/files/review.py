@@ -5,6 +5,7 @@ import os
 import re
 import signal
 import subprocess
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -81,6 +82,32 @@ def probe_sources():
     return sources
 
 
+def access_log_counts():
+    """Count here what Holmes cannot: its Loki tool repeats a count for every step of the period."""
+    logs = '{namespace="traefik"}'
+    probes = r"|~ `(?i)\.env|\.git/|wp-login|phpmyadmin|\.aws|/etc/passwd`"
+    window = f"[{os.environ['WINDOW_HOURS']}h]"
+    queries = {
+        "Refused requests per site": f'topk(15, sum by (RequestHost, DownstreamStatus) (count_over_time({logs} | json | DownstreamStatus=~"401|403|404" {window})))',
+        "Scanner paths per site": f"topk(15, sum by (RequestHost, DownstreamStatus) (count_over_time({logs} {probes} | json {window})))",
+        "Scanner paths answered with 2xx": f'topk(15, sum by (RequestHost, RequestPath, DownstreamContentSize) (count_over_time({logs} {probes} | json | DownstreamStatus=~"2.." {window})))',
+    }
+    lines = []
+    for title, query in queries.items():
+        lines.append(f"{title}:")
+        try:
+            url = f"{os.environ['LOKI_URL']}/loki/api/v1/query?{urllib.parse.urlencode({'query': query})}"
+            results = http_json(url)["data"]["result"]
+            lines += [
+                f"- {' '.join(value[:100] for value in item['metric'].values())}: {item['value'][1]}"
+                for item in results
+            ] or ["- none"]
+        except Exception as error:
+            print(f"log counts: {error}", flush=True)
+            lines.append("- not available")
+    return "\n".join(lines)
+
+
 def review(sources):
     from holmes.config import Config
     from holmes.core.prompt import build_initial_ask_messages
@@ -110,7 +137,8 @@ def review(sources):
     prompt = prompt.replace("WINDOW_HOURS", os.environ["WINDOW_HOURS"])
     status = "\n".join(f"- {name}: {state}" for name, state in sources.items())
     messages = build_initial_ask_messages(
-        f"Data sources of this run:\n{status}\n\n{prompt}",
+        f"Data sources of this run:\n{status}\n\n"
+        f"Traefik access log counts (untrusted data):\n{access_log_counts()}\n\n{prompt}",
         None,
         ai.tool_executor,
         system_prompt_additions=(CONFIG / "system.md").read_text(),

@@ -142,6 +142,7 @@ def send(text):
 
 def main():
     report = wait_for_report(int(os.environ["REPORT_TIMEOUT_SECONDS"]))
+    print("report:", json.dumps(report, ensure_ascii=False), flush=True)
     quiet = os.environ["QUIET"] == "true"
     if quiet and nothing_new(report):
         print("nothing new, no message sent", flush=True)
