@@ -4,6 +4,10 @@ argo-cd:
     ## Used for ingresses, certificates, SSO, notifications, etc.
     domain: argocd.dixneuf19.fr
 
+    # The chart's server policy can't be customised: templates/networkpolicy-server.yaml replaces it
+    networkPolicy:
+      create: false
+
     # Default logging options used by all components
     logging:
       # -- Set the global logging format. Either: `text` or `json`
@@ -20,6 +24,8 @@ argo-cd:
       controller.repo.server.timeout.seconds: 500
 
   controller:
+    networkPolicy:
+      create: true
     metrics:
       enabled: false
       serviceMonitor:
@@ -39,6 +45,8 @@ argo-cd:
     enabled: false
 
   redis:
+    networkPolicy:
+      create: true
     resources:
       limits:
         memory: 128Mi
@@ -77,6 +85,8 @@ argo-cd:
 
   ## Repo Server
   repoServer:
+    networkPolicy:
+      create: true
     resources:
       limits:
         memory: 1Gi
