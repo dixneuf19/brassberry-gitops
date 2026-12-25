@@ -1,6 +1,6 @@
 dependencies:
 - name: kube-prometheus-stack
   repository: https://prometheus-community.github.io/helm-charts
-  version: 96.9.2
-digest: sha256:71d9e8b3a083ace9680087156dd5f703ba88048e15611a8cde0967572632cf0e
-generated: "2026-12-25T07:37:33.01587901Z"
+  version: 96.9.3
+digest: sha256:5c8c126e015cf8eb3e109ddabe7a77b88e2b2ab6a2f832c6de36879d7a4f2110
+generated: "2026-12-25T12:52:07.16285823Z"
