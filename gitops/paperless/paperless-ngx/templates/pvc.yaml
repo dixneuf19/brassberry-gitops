@@ -1,0 +1,19 @@
+{{- range $name, $pvc := .Values.persistence }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "paperless-ngx.fullname" $ }}-{{ $name }}
+  annotations:
+    # local-path reclaim is Delete: pruning this PVC destroys the data
+    argocd.argoproj.io/sync-options: Prune=false
+  labels:
+    {{- include "paperless-ngx.labels" $ | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ $pvc.size }}
+  storageClassName: {{ $pvc.storageClass }}
+---
+{{- end }}

@@ -9,6 +9,24 @@ resource "bitwarden-secrets_secret" "navidrome_password_encryption_key" {
   special = false
 }
 
+resource "bitwarden-secrets_secret" "paperless_secret_key" {
+  key        = "paperless-secret-key"
+  project_id = var.bw_project_id
+  note       = "Paperless-ngx session signing key (auto-generated)"
+
+  length  = 64
+  special = false
+}
+
+resource "bitwarden-secrets_secret" "paperless_admin_password" {
+  key        = "paperless-admin-password"
+  project_id = var.bw_project_id
+  note       = "Paperless-ngx initial password of the dixneuf19 account (auto-generated)"
+
+  length  = 32
+  special = false
+}
+
 # ── Secrets sourced from another Terraform root ───────────────────────────────
 # Apply terraform/scaleway first, these read its outputs from the remote state.
 
