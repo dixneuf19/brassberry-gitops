@@ -35,7 +35,7 @@ needed for burrito.
    | Webhook > Active | checked |
    | Webhook URL | `https://burrito.dixneuf19.fr/api/webhook` |
    | Webhook secret | the value from step 1 (`bws secret get`) |
-   | Repository permissions | Contents: Read-only, Pull requests: Read and write (Metadata: Read-only is set automatically) |
+   | Repository permissions | Commit statuses: Read and write, Contents: Read-only, Pull requests: Read and write (Metadata: Read-only is set automatically) |
    | Subscribe to events | Push, Pull request |
    | Where can this app be installed? | Only on this account |
 
