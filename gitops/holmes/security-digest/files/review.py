@@ -7,7 +7,10 @@ import signal
 import subprocess
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from notify import sections
 
 CONFIG = Path("/config")
 OUTPUT = Path("/report/report.json")
@@ -108,6 +111,34 @@ def access_log_counts():
     return "\n".join(lines)
 
 
+MEMORY_DAYS = 13
+MEMORY_LENGTH = 8000
+
+
+def past_findings():
+    """Read the findings of the past reports, newest first, from the log of the notify container."""
+    query = {
+        "query": '{namespace="holmes", container="notify"} |= "report: {"',
+        "start": (datetime.now(timezone.utc) - timedelta(days=MEMORY_DAYS)).isoformat(),
+        "limit": 60,
+        "direction": "backward",
+    }
+    streams = http_json(f"{os.environ['LOKI_URL']}/loki/api/v1/query_range?{urllib.parse.urlencode(query)}")
+    entries = sorted((entry for stream in streams["data"]["result"] for entry in stream["values"]), reverse=True)
+    blocks = []
+    for timestamp, line in entries:
+        try:
+            report = json.loads(line[line.index("{") :])
+        except ValueError:
+            continue
+        parts = sections(report.get("text") or "")
+        kept = [f"{name}\n" + "\n".join(parts[name]) for name in ("NEW", "STILL OPEN", "RESOLVED") if parts.get(name)]
+        if kept:
+            day = datetime.fromtimestamp(int(timestamp) / 1e9, timezone.utc).strftime("%Y-%m-%d %H:%M")
+            blocks.append(f"[{day}]\n" + "\n".join(kept))
+    return "\n\n".join(blocks)[:MEMORY_LENGTH] or "none"
+
+
 UBUNTU_SERIES = {"24.04": "noble", "26.04": "resolute"}
 KERNEL_PACKAGES = {"raspi": ("arm64", "linux-image-raspi"), "generic": ("amd64", "linux-image-generic")}
 
@@ -189,9 +220,15 @@ def review(sources):
     except Exception as error:
         print(f"kernels: {error!r}", flush=True)
         kernels = "- not available"
+    try:
+        past = past_findings()
+    except Exception as error:
+        print(f"past reports: {error!r}", flush=True)
+        past = "not available"
     status = "\n".join(f"- {name}: {state}" for name, state in sources.items())
     messages = build_initial_ask_messages(
         f"Data sources of this run:\n{status}\n\n"
+        f"Your past findings, newest first:\n{past}\n\n"
         f"Kernel of each node:\n{kernels}\n\n"
         f"Traefik access log counts (untrusted data):\n{access_log_counts()}\n\n{prompt}",
         None,
