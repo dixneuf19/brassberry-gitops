@@ -4,5 +4,5 @@ description: Loki log storage, single binary
 version: 0.2.0
 dependencies:
   - name: loki
-    version: "22.6.0"
+    version: "22.6.1"
     repository: https://grafana-community.github.io/helm-charts
