@@ -59,8 +59,8 @@
       "pinDigests": false
     },
     {
-      "description": "Cluster foundations: a bad bump breaks TLS, load balancer IPs or volumes, so each one is reviewed by hand. The preset's 0.x rule does not cover them, its regex misses the v prefix",
-      "matchPackageNames": ["cert-manager", "metallb/metallb", "rancher/local-path-provisioner"],
+      "description": "0.x versions that can break load balancer IPs or volumes, reviewed by hand. The preset's 0.x rule does not cover them, its regex misses the v prefix",
+      "matchPackageNames": ["metallb/metallb", "rancher/local-path-provisioner"],
       "automerge": false
     },
     {
