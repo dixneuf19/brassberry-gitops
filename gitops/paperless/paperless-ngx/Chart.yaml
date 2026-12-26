@@ -1,0 +1,5 @@
+apiVersion: v2
+name: paperless-ngx
+description: Paperless-ngx, personal document archive with OCR and full-text search
+type: application
+version: 0.1.0

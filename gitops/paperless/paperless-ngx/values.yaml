@@ -1,0 +1,93 @@
+image:
+  repository: ghcr.io/paperless-ngx/paperless-ngx
+  tag: "3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517"
+  pullPolicy: IfNotPresent
+
+valkey:
+  image:
+    repository: docker.io/valkey/valkey
+    tag: "9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c"
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  port: 8000
+
+ingress:
+  className: traefik
+  clusterIssuer: letsencrypt
+  host: paperless.dixneuf19.fr
+  tlsSecretName: paperless-dixneuf19-fr-tls
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 768Mi
+  limits:
+    memory: 2Gi
+
+# SQLite must not live on NFS, and local-path pins it to this node
+nodeSelector:
+  kubernetes.io/hostname: k8s-worker-1
+
+env:
+  PAPERLESS_REDIS: redis://localhost:6379
+  PAPERLESS_ADMIN_USER: dixneuf19
+  PAPERLESS_TIME_ZONE: Europe/Paris
+  PAPERLESS_OCR_LANGUAGE: fra+eng
+  PAPERLESS_FILENAME_FORMAT: "{{ created_year }}/{{ correspondent }}/{{ title }}"
+  PAPERLESS_FILENAME_FORMAT_REMOVE_NONE: "true"
+  PAPERLESS_PROXY_SSL_HEADER: '["HTTP_X_FORWARDED_PROTO", "https"]'
+  PAPERLESS_ALLAUTH_TRUSTED_PROXY_COUNT: "1"
+  PAPERLESS_TASK_WORKERS: "1"
+  PAPERLESS_THREADS_PER_WORKER: "2"
+  # No consume folder is mounted: documents come in through the web UI, the API or email
+  PAPERLESS_CONSUMER_DISABLE: "true"
+
+persistence:
+  data:
+    storageClass: local-path
+    size: 5Gi
+    mountPath: /usr/src/paperless/data
+  media:
+    storageClass: local-path
+    size: 20Gi
+    mountPath: /usr/src/paperless/media
+
+# Nightly consistent backup (sqlite3 .backup + documents tar) to the NAS
+backup:
+  schedule: "15 4 * * *"
+  retentionDays: 30
+  image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+  # Root to install packages and read files owned by the app, with only file capabilities
+  securityContext:
+    runAsUser: 0
+    runAsNonRoot: false
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+      add:
+        - CHOWN
+        - DAC_OVERRIDE
+        - FOWNER
+  storageClass: nfs-jonbonas
+  size: 50Gi

@@ -320,6 +320,14 @@ applications:
     selfHeal: true
 
   # =============================================================================
+  # Paperless-ngx (document archive)
+  # =============================================================================
+  - name: paperless-ngx
+    namespace: paperless
+    path: gitops/paperless/paperless-ngx
+    selfHeal: true
+
+  # =============================================================================
   # Immich (photo management)
   # =============================================================================
   - name: immich
