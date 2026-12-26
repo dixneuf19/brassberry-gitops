@@ -16,12 +16,9 @@ API = os.environ.get("TELEGRAM_API", "https://api.telegram.org")
 MESSAGE_LENGTH = 3500
 MAX_MESSAGES = 3
 
-HEADINGS = {
-    "FIX FIRST": "🔴 Fix first",
-    "CHANGED": "🔄 Changed",
-    "SUSPICIOUS": "👀 Suspicious",
-    "NOT CHECKED": "❔ Not checked",
-}
+# The LOG section stays in the log of this container
+SHOWN = {"NEW": "🔴 New", "STILL OPEN": "🟠 Still open", "RESOLVED": "✅ Resolved"}
+HEADINGS = [*SHOWN, "LOG"]
 # Anything Telegram could turn into a link: names with a dot, slash, colon or @, mentions, commands
 CODE = re.compile(r"((?:[^\s(\[]*\w[./:@]+\w|[@/]\w)[^\s)\]]*)")
 
@@ -33,6 +30,19 @@ def wait_for_report(timeout):
             return json.loads(REPORT.read_text())
         time.sleep(5)
     return {"error": "no report was written (crash, out of memory or timeout)"}
+
+
+def sections(text):
+    """Split a report into its sections. Return an empty dict if it does not follow the layout."""
+    found = {}
+    current = None
+    for line in text.splitlines():
+        name = line.strip("#*: ").upper()
+        if name in HEADINGS:
+            current = found.setdefault(name, [])
+        elif current is not None and re.sub(r"^[\s\d.)*-]+", "", line).strip(" .").lower() not in ("", "nothing", "none"):
+            current.append(line.strip())
+    return found if "NEW" in found else {}
 
 
 def cut(text, limit):
@@ -59,9 +69,6 @@ def inline(text, bold=False):
 def format_line(line):
     line = cut(line.strip(), 1000)
     line = re.sub(r"^(?:\d+[.)]|[-*])\s+[-*]\s+", "- ", line)
-    heading = HEADINGS.get(line.strip("#*: ").upper())
-    if heading:
-        return f"\n<b>{heading}</b>"
     if re.match(r"\d+[.)] ", line):
         return "\n" + inline(line, bold=True)
     if label := re.match(r"(Why|Do): ", line):
@@ -85,9 +92,16 @@ def render(report, quiet):
     if not report.get("tool_calls"):
         lines.append("⚠️ Not reliable: the model answered without looking at the cluster")
     text = report.get("text") or "(empty report)"
-    lines += [format_line(line) for line in text.splitlines() if line.strip()]
-    tokens = (report.get("input_tokens") or 0) + (report.get("output_tokens") or 0)
-    lines.append(f"\n<i>Written by an AI, check before acting. {report.get('tool_calls', 0)} queries, {tokens // 1000}k tokens.</i>")
+    parts = sections(text)
+    if not parts:
+        lines += [format_line(line) for line in text.splitlines() if line.strip()]
+    elif not any(parts.get(name) for name in SHOWN):
+        lines.append("✅ Nothing to report")
+    for name, title in SHOWN.items():
+        if parts.get(name):
+            lines.append(f"\n<b>{title}</b>")
+            lines += [format_line(line) for line in parts[name]]
+    lines.append("\n<i>Written by an AI, check before acting.</i>")
     return "\n".join(lines)
 
 
@@ -102,12 +116,14 @@ def split(message):
 
 
 def nothing_new(report):
-    """True only when a run that really looked at the cluster found nothing."""
+    """True only when a run that really looked at the cluster has no new finding."""
+    parts = sections(report.get("text") or "")
     return (
         "error" not in report
         and report.get("tool_calls", 0) > 0
         and report.get("sources", {}).get("Kubernetes") == "ok"
-        and (report.get("text") or "").strip(" .\n") == "NOTHING NEW"
+        and bool(parts)
+        and not parts["NEW"]
     )
 
 
