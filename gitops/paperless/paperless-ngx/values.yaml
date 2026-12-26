@@ -50,7 +50,7 @@ nodeSelector:
 
 env:
   PAPERLESS_REDIS: redis://localhost:6379
-  PAPERLESS_ADMIN_USER: dixneuf19
+  PAPERLESS_ADMIN_USER: baloo
   PAPERLESS_TIME_ZONE: Europe/Paris
   PAPERLESS_OCR_LANGUAGE: fra+eng
   PAPERLESS_FILENAME_FORMAT: "{{ created_year }}/{{ correspondent }}/{{ title }}"
