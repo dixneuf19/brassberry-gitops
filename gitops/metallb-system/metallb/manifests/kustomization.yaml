@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - github.com/metallb/metallb/config/native?ref=v0.14.8
+  - config.yaml
+patches:
+  # Upstream probes /metrics with a 1s timeout, which a loaded Pi misses and then restart-loops
+  - target:
+      kind: (Deployment|DaemonSet)
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/livenessProbe/timeoutSeconds
+        value: 5
+      - op: replace
+        path: /spec/template/spec/containers/0/readinessProbe/timeoutSeconds
+        value: 5

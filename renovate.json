@@ -59,6 +59,11 @@
       "pinDigests": false
     },
     {
+      "description": "0.x versions that can break load balancer IPs or volumes, reviewed by hand. The preset's 0.x rule does not cover them, its regex misses the v prefix",
+      "matchPackageNames": ["metallb/metallb", "rancher/local-path-provisioner"],
+      "automerge": false
+    },
+    {
       "description": "devbox applies main within 15 minutes, so every nixos/ bump (lock refresh or nixpkgs branch) is reviewed by hand",
       "matchManagers": ["nix"],
       "groupName": "nixos",

@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: local-path-config
+  namespace: local-path-storage
+data:
+  config.json: |-
+    {
+            "nodePathMap":[
+            {
+                    "node":"brassberry-25",
+                    "paths":["/mnt/tuyhoa_2T/local-path-provisioner"]
+            },
+            {
+                    "node":"brassberry-27",
+                    "paths":["/mnt/magadi_3T/local-path-provisioner"]
+            },
+            {
+                    "node":"k8s-worker-1",
+                    "paths":["/opt/local-path-provisioner"]
+            },
+            {
+                    "node":"DEFAULT_PATH_FOR_NON_LISTED_NODES",
+                    "paths":["/opt/local-path-provisioner"]
+            }
+            ]
+    }
