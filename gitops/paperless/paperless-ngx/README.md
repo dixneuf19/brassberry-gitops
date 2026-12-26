@@ -4,7 +4,7 @@ Personal document archive (taxes, payslips, invoices) at https://paperless.dixne
 
 ## First login
 
-1. Log in as `dixneuf19` with the shared `basic-auth-password` from Bitwarden Secrets Manager. It is only read when the account is created: rotating it later does not change the Paperless password, use the UI for that.
+1. Log in as `baloo` with the shared `basic-auth-password` from Bitwarden Secrets Manager. It is only read when the account is created: rotating it later does not change the Paperless password, use the UI for that.
 2. Enable two-factor authentication in the profile menu.
 
 ## Storage and backup
