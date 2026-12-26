@@ -18,6 +18,7 @@ resource "proxmox_virtual_environment_download_file" "nixos_base_image" {
   decompression_algorithm = "zst"
   checksum                = local.nixos_base_sha256
   checksum_algorithm      = "sha256"
+  overwrite               = false
 }
 
 resource "proxmox_virtual_environment_file" "devbox_user_data" {
