@@ -12,8 +12,13 @@ argo-cd:
       level: info
 
   configs:
+    cm:
+      admin.enabled: false
+      accounts.baloo: login
+    rbac:
+      policy.csv: |
+        g, baloo, role:admin
     params:
-      server.disable.auth: true
       server.insecure: true
       controller.status.processors: 10
       controller.operation.processors: 5
