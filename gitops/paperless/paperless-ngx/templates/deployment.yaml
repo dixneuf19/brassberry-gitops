@@ -24,7 +24,7 @@ spec:
       initContainers:
         - name: valkey
           image: "{{ .Values.valkey.image.repository }}:{{ .Values.valkey.image.tag }}"
-          restartPolicy: Always
+          restartPolicy: Always # Setting restartPolicy: Always makes this a sidecar container
           args: ["valkey-server", "--bind", "127.0.0.1", "--save", "", "--appendonly", "no"]
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
