@@ -150,7 +150,6 @@ applications:
   - name: cert-manager
     namespace: cert-manager
     path: gitops/cert-manager/cert-manager/
-    type: directory
 
   - name: metallb
     namespace: default

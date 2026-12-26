@@ -1,0 +1,5 @@
+# Not in the upstream chart. Without it, Argo CD prunes the namespace and every secret in it
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cert-manager
