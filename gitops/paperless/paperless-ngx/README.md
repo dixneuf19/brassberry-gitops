@@ -10,15 +10,12 @@ Personal document archive (taxes, payslips, invoices) at https://paperless.dixne
 ## Storage and backup
 
 - The SQLite database and the documents live on `local-path` volumes on `k8s-worker-1`.
-- Every night a full export goes to `/tank/data/paperless/paperless-ngx-backups` on jonbonas, kept 30 days. The zip is not encrypted.
+- Every night the database and the documents go into one tarball in `/tank/data/paperless/paperless-ngx-backups` on jonbonas, kept 30 days. It is not encrypted.
 - There is no offsite copy.
 
 ## Restore
 
-An export only imports into the Paperless version that wrote it, so set `image.tag` to that version first. Start from an empty instance without `PAPERLESS_ADMIN_USER`, copy the zip into the pod, then run in `/usr/src/paperless/src`:
-
-```bash
-python3 manage.py document_importer /tmp/paperless-<date>.zip
-```
-
-API tokens are not part of the export and must be created again.
+1. Pause the Argo CD sync and scale the deployment to 0.
+2. From a root pod mounting the `data`, `media` and `backups` volumes at `/data`, `/media` and `/backup`, empty `/data` and `/media`, then run `tar xzf /backup/paperless-<date>.tar.gz -C /`.
+3. Scale back to 1, with the same Paperless version as the backup or a newer one.
+4. In the app container, run `python3 manage.py document_index reindex` to rebuild the search index.

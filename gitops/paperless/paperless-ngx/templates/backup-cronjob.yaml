@@ -50,37 +50,31 @@ spec:
           restartPolicy: Never
           automountServiceAccountToken: false
           enableServiceLinks: false
-          securityContext:
-            {{- toYaml .Values.podSecurityContext | nindent 12 }}
           # Must co-locate with the app: the PVCs are local-path RWO
           nodeSelector:
             {{- toYaml .Values.nodeSelector | nindent 12 }}
           containers:
             - name: backup
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-              imagePullPolicy: {{ .Values.image.pullPolicy }}
-              command: ["bash", "/scripts/backup.sh"]
+              image: {{ .Values.backup.image }}
+              command:
+                - /bin/sh
+                - -c
+                - apk add --no-cache bash sqlite tar >/dev/null && exec bash /scripts/backup.sh
               securityContext:
-                {{- toYaml .Values.securityContext | nindent 16 }}
+                {{- toYaml .Values.backup.securityContext | nindent 16 }}
               env:
                 - name: RETENTION_DAYS
                   value: {{ .Values.backup.retentionDays | quote }}
-                {{- include "paperless-ngx.env" . | nindent 16 }}
-              envFrom:
-                - secretRef:
-                    name: {{ include "paperless-ngx.fullname" . }}-admin
-                - secretRef:
-                    name: {{ include "paperless-ngx.fullname" . }}-secret-key
               resources:
                 requests:
                   cpu: 50m
-                  memory: 256Mi
+                  memory: 64Mi
                 limits:
-                  memory: 1Gi
+                  memory: 256Mi
               volumeMounts:
                 {{- range $name, $pvc := .Values.persistence }}
                 - name: {{ $name }}
-                  mountPath: {{ $pvc.mountPath }}
+                  mountPath: /{{ $name }}
                 {{- end }}
                 - name: backups
                   mountPath: /backup

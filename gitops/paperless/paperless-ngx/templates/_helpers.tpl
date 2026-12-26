@@ -46,15 +46,3 @@ Selector labels
 app.kubernetes.io/name: {{ include "paperless-ngx.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
-
-{{/*
-Environment shared by the app and the backup job
-*/}}
-{{- define "paperless-ngx.env" -}}
-- name: PAPERLESS_URL
-  value: {{ printf "https://%s" .Values.ingress.host | quote }}
-{{- range $key, $value := .Values.env }}
-- name: {{ $key }}
-  value: {{ $value | quote }}
-{{- end }}
-{{- end }}

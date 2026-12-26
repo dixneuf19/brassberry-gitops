@@ -45,7 +45,12 @@ spec:
               containerPort: 8000
               protocol: TCP
           env:
-            {{- include "paperless-ngx.env" . | nindent 12 }}
+            - name: PAPERLESS_URL
+              value: {{ printf "https://%s" .Values.ingress.host | quote }}
+            {{- range $key, $value := .Values.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
           envFrom:
             - secretRef:
                 name: {{ include "paperless-ngx.fullname" . }}-admin

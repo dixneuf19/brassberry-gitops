@@ -72,9 +72,22 @@ persistence:
     size: 20Gi
     mountPath: /usr/src/paperless/media
 
-# Nightly full export (documents and database) to the NAS
+# Nightly consistent backup (sqlite3 .backup + documents tar) to the NAS
 backup:
   schedule: "15 4 * * *"
   retentionDays: 30
+  image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+  # Root to install packages and read files owned by the app, with only file capabilities
+  securityContext:
+    runAsUser: 0
+    runAsNonRoot: false
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+      add:
+        - CHOWN
+        - DAC_OVERRIDE
+        - FOWNER
   storageClass: nfs-jonbonas
   size: 50Gi
