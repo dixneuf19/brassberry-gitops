@@ -4,5 +4,5 @@ version: 0.1.0
 description: cert-manager with the Let's Encrypt cluster issuers
 dependencies:
   - name: cert-manager
-    version: v1.7.2
+    version: v1.22.0
     repository: https://charts.jetstack.io
