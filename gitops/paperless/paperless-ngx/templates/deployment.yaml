@@ -48,7 +48,9 @@ spec:
             {{- include "paperless-ngx.env" . | nindent 12 }}
           envFrom:
             - secretRef:
-                name: {{ include "paperless-ngx.fullname" . }}
+                name: {{ include "paperless-ngx.fullname" . }}-admin
+            - secretRef:
+                name: {{ include "paperless-ngx.fullname" . }}-secret-key
           startupProbe:
             httpGet: &probe
               path: /accounts/login/
