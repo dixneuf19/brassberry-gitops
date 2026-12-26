@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The cluster can be rebuilt from git, Bitwarden and backups
-A new cluster SHALL be brought to the state of the old one from this repository, Bitwarden Secrets Manager, the data on the nodes and jonbonas, and the offsite backups, following a written bootstrap runbook. The only secret typed by hand SHALL be the Bitwarden machine account token.
+A new cluster SHALL be brought to the state of the old one from this repository, Bitwarden Secrets Manager, the data on the nodes and jonbonas, and the offsite database backups, with no backup of etcd, following a written bootstrap runbook. The only secret typed by hand SHALL be the Bitwarden machine account token.
 
 #### Scenario: Bootstrap
 - **WHEN** the runbook is followed on a cluster with no workload
@@ -25,6 +25,17 @@ Every StorageClass in use SHALL place a volume in a directory derived from the P
 #### Scenario: First provisioning
 - **WHEN** the directory does not exist
 - **THEN** the provisioner creates it empty
+
+### Requirement: Deleting a claim never deletes data
+Every StorageClass in use SHALL have the `Retain` reclaim policy.
+
+#### Scenario: A PVC is deleted
+- **WHEN** a PVC is deleted, by hand or by an Argo CD prune
+- **THEN** its directory and content stay on the node or the NFS export, and the PV becomes `Released`
+
+#### Scenario: The PVC comes back
+- **WHEN** a PVC with the same namespace and name is created again
+- **THEN** it is bound to a new PV on the same directory
 
 ### Requirement: Postgres clusters are restored from their object store
 Each CNPG cluster SHALL be recoverable into a new Kubernetes cluster from its barman object store, and SHALL archive under a `serverName` different from the one it was recovered from.

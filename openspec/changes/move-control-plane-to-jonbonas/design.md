@@ -30,7 +30,7 @@ Not measured: disk latency on any candidate (no benchmark was run on the fragile
 | static NFS PVs | 2 | immich library, media | Yes, the PVs are in git |
 | `local-path`, plain | 6 | k8s-worker-1 `/opt/local-path-provisioner/pvc-<uid>_<ns>_<pvc>` | No, the directory name holds the old PVC UID |
 | `local-path`, CNPG | 3 | same (immich, playground, spliit) | No, and CNPG does not document adopting an existing PGDATA (read) |
-| `local-path`, Prometheus | 1 | brassberry-27, USB HDD | No. #1967 moves it anyway |
+| `local-path`, Prometheus | 1 | brassberry-27, USB HDD | No. #1967 moves it to k8s-worker-1. The history is copied if cheap, dropped otherwise |
 | `nfs-client` | 0 bound, 79 `Released` | brassberry-25 | Not needed. Old data to sort out separately |
 
 Total `local-path` data on k8s-worker-1: 8.7 GB. No node carries a custom label, and the only taint is the master taint on brassberry-24, so there is no node metadata to recreate.
@@ -42,7 +42,7 @@ Total `local-path` data on k8s-worker-1: 8.7 GB. No node carries a custom label,
 - The control plane runs on hardware with memory and disk to spare, and shares it with no workload.
 - A workload problem on a Pi cannot take the API down.
 - The control plane starts without Tailscale.
-- Losing the controller VM is recoverable from offsite backups in a known time, and that has been tried.
+- Losing the controller VM is recoverable in a known time, and that has been tried: by rebuilding the cluster, or faster from a local copy of the VM.
 - The API address is a name that can move to another host, or to a load balancer, without touching the workers again.
 
 **Non-Goals:**
@@ -117,7 +117,7 @@ StorageClass parameters are immutable, so the upgrade and the pattern are merged
 
 Alternative considered: pre-created static PVs with a `claimRef`. It works (a pre-bound PV binds even under `WaitForFirstConsumer`, read), but it is ten hand-written objects that Argo CD does not own, and it has to be redone at every rebuild.
 
-The reclaim policy stays `Delete` in this change. With a path pattern, deleting a PVC removes a directory that the next PVC of the same name would otherwise find. Moving the class to `Retain` is worth a separate look.
+The class also moves from `Delete` to `Retain`, decided by the owner. With `Delete` and a path pattern, removing a PVC would wipe the directory that the next PVC of the same name is meant to find. With `Retain` the directory stays, the old PV goes `Released`, and a new PVC of the same name gets a new PV on the same directory. Freeing space becomes a deliberate `rm` on the node, and released PVs are deleted by hand now and then. `nfs-jonbonas` already works this way. The reclaim policy of a StorageClass is immutable too, so this also lands in the window.
 
 ### CNPG clusters come back from the object store
 
@@ -146,19 +146,27 @@ Alternatives considered:
 - *Keeping the Tailscale address.* Keeps the boot dependency and the 170 ms spikes measured on the Pi's Tailscale path.
 - *A public DNS record with a private address.* Makes cluster start depend on external DNS.
 
+Proposed values: `k8s-cp-1` is Proxmox VM 220 at `192.168.1.60` (workers are in the 40s, devbox at 50, and the address did not answer a ping on 2026-12-26; to check against the Freebox DHCP range), and the name is `k8s-api.home.arpa`. `home.arpa` is reserved for home networks and never resolves on the public internet.
+
 To verify in the rehearsal: that every component reading `externalAddress` resolves the name from the node's `/etc/hosts` (kubelet and host-network pods do; konnectivity-agent is the one to check). If it does not, the fallback is a record on the LAN resolver.
 
-A future worker outside the LAN would need the name to resolve to a Tailscale address on that node. That is possible with the same mechanism and out of scope.
+A worker outside the LAN stays possible, as the owner asked. On that node the hosts entry maps the same name to the Tailscale address of `k8s-cp-1`. The certificate is checked against the name, so it is valid over either path, and the API server listens on every interface. The node-to-node network (kube-router) for such a worker is a separate topic, as it was when cloud workers existed.
 
 ### etcd stays the datastore
 
-k0s also supports kine with SQLite, which is lighter. etcd is kept: it is what `k0s backup` snapshots, it is the default, and it keeps the door open to more controllers. The etcd on the VM is a new single member.
+k0s also supports kine with SQLite, which is lighter. etcd is kept: it is the default, the best tested path in k0s, and it keeps the door open to more controllers. The etcd on the VM is a new single member.
 
-### Encrypted offsite backups of the control plane
+### No offsite backup of the control plane, a local VM copy instead
 
-A systemd timer on `k8s-cp-1` runs `k0s backup` daily and uploads the archive to Scaleway object storage. The archive holds the cluster CA keys and every Secret in etcd, so it is encrypted on the VM before upload, with a public key in the repo and the private key in Bitwarden.
+An earlier draft had a daily encrypted `k0s backup` sent offsite. It is dropped, on the owner's remark that it is redundant once the cluster is easy to rebuild:
 
-With git, Bitwarden and the data backups, this archive is not needed for a rebuild. It is the fast path after losing only the VM: restore it on a new VM with the same address and name and the workers reconnect untouched, which is the case the k0s docs do support.
+- Everything in etcd is derived from git, Bitwarden and the data backups. The rebuild is the recovery procedure, and this change exercises it.
+- The archive would hold the cluster CA keys and every Secret. Not creating it means one less sensitive object to encrypt, store and rotate.
+- If jonbonas is lost entirely, the data volumes are lost with it and the recovery is a rebuild in any case. An etcd snapshot would describe volumes that no longer exist.
+
+What a rebuild does not give is speed when **only the VM** is lost (a bad upgrade, a corrupted disk, the single `fastpool` NVMe dying while `tank` survives): it means resetting every worker and a window of hours. A Proxmox backup job covers that case for almost nothing: a daily `vzdump` of `k8s-cp-1` to the existing `tank-backups` storage, a few copies kept. Restoring it brings back the same VM with the same address and CA, and the workers reconnect untouched. Nothing leaves the house and nothing runs inside the VM. The copy is crash-consistent, which etcd is built to recover from.
+
+One `k0s backup` of brassberry-24 is still taken by hand before the migration, as a rollback artifact, and deleted after the soak.
 
 ### Soak before brassberry-24 is reset
 
@@ -179,7 +187,8 @@ It is a good fit for a cluster built for it from the start. A fair time to revis
 
 ## Risks / Trade-offs
 
-- **jonbonas becomes the single point of failure for the API as well as for the data** → accepted. Offsite backups and a drilled restore bound the recovery time. `fastpool` is a single NVMe, so the VM disk is rebuildable by design.
+- **jonbonas becomes the single point of failure for the API as well as for the data** → accepted. `fastpool` is a single NVMe: the daily VM copy on `tank` covers its loss, and the rehearsed rebuild covers the loss of jonbonas.
+- **The rebuild procedure rots** once nobody has run it for a year → the runbook lives in the repo, and the rehearsal setup (controller plus a throwaway worker) can be replayed on scratch VMs.
 - **A `local-path` rename goes wrong and a pod starts on an empty directory** → Proxmox snapshot of k8s-worker-1 before the window, a mapping generated from the live PVs and reviewed before use, and a check of each directory's content before the app starts.
 - **`k0s reset` deletes mounted data.** A v1.29 issue reports volumes wiped under the kubelet directory (k0s issue 4318) → drain every node first, check that nothing is mounted under `/var/lib/k0s`, and only then reset. `/opt/local-path-provisioner` is outside the paths that reset removes (inferred from source).
 - **CNPG recovery fails or misses the last transactions** → drill before the window, final backup with the apps stopped, old PGDATA kept on disk.
@@ -208,8 +217,7 @@ Rollback points:
 
 ## Open Questions
 
-- Address and VM ID for `k8s-cp-1`, and the API name. To pick with #2034, which puts the LAN addressing in code.
-- Is there any plan for a worker outside the LAN again? It would change nothing here but should be known before the name is chosen.
-- Prometheus history: move the TSDB directory from brassberry-27 during the window, or start empty as #1967 already accepts?
-- Should `local-path` move to `Retain` once paths are deterministic?
+- Is `192.168.1.60` outside the Freebox DHCP range? To check on the box before the VM is created.
 - Where the 79 released `nfs-client` directories on brassberry-25 go: archive to `tank`, or delete after review. Not part of the window.
+
+Settled with the owner on 2026-12-26: "NAS" means jonbonas, an API outage during a jonbonas outage is acceptable, a window of several hours is fine, a worker outside the LAN must stay possible, `local-path` moves to `Retain`, and the Prometheus history is kept if that is cheap and dropped otherwise.

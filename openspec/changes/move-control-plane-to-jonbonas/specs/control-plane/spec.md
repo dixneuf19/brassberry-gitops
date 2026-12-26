@@ -16,7 +16,7 @@ The k0s control plane SHALL run on `k8s-cp-1`, a VM on jonbonas created by `terr
 - **THEN** `k8s-cp-1` starts by itself and the API answers within 2 minutes of the VM booting
 
 ### Requirement: Nodes reach the API by a stable name over the LAN
-Workers SHALL reach the API server through the name set in `spec.api.externalAddress`, resolved on each node to a LAN address managed by Ansible. The API server SHALL start and serve the workers without Tailscale.
+Workers SHALL reach the API server through `k8s-api.home.arpa`, the name set in `spec.api.externalAddress`, resolved on each node by a hosts entry managed by Ansible: to the LAN address of the controller for nodes on the LAN. The API server SHALL start and serve the workers without Tailscale.
 
 #### Scenario: Tailscale is down on the controller
 - **WHEN** `k8s-cp-1` boots while tailscaled cannot log in
@@ -25,6 +25,10 @@ Workers SHALL reach the API server through the name set in `spec.api.externalAdd
 #### Scenario: Tailscale is down on a worker
 - **WHEN** tailscaled is stopped on a worker
 - **THEN** the worker stays `Ready`
+
+#### Scenario: A worker outside the LAN
+- **WHEN** a node outside the LAN maps the API name to the Tailscale address of `k8s-cp-1`
+- **THEN** its kubelet connects and the API server certificate is valid for the name
 
 #### Scenario: The control plane moves
 - **WHEN** the API name is pointed at another address serving the same cluster CA
@@ -37,20 +41,16 @@ The API server certificate SHALL include the Tailscale name of `k8s-cp-1`, and a
 - **WHEN** `kubectl --context brassberry-k0s get nodes` runs on devbox
 - **THEN** it connects over the tailnet and the certificate is valid for the name used
 
-### Requirement: The control plane is backed up offsite
-`k8s-cp-1` SHALL run `k0s backup` daily, encrypt the archive before it leaves the VM, and upload it to object storage. An alert SHALL fire when the newest archive is older than 2 days.
+### Requirement: The controller VM has a local copy on tank
+A Proxmox backup job SHALL copy `k8s-cp-1` daily to the `tank-backups` storage and keep several copies. An alert SHALL fire when the newest copy is older than 2 days. No control plane backup SHALL be stored outside jonbonas: recovery from the loss of jonbonas is a rebuild.
 
-#### Scenario: Daily backup
-- **WHEN** the timer fires
-- **THEN** a new encrypted archive appears in the bucket and no unencrypted copy remains outside the VM
-
-#### Scenario: The VM is lost
-- **WHEN** `k8s-cp-1` is recreated with the same address and name and the latest archive is restored on it
-- **THEN** the workers reconnect untouched and every object is back as of the archive time
+#### Scenario: The VM or the NVMe is lost
+- **WHEN** `k8s-cp-1` is restored from its latest copy with the same address
+- **THEN** the API server starts, the workers reconnect untouched, and Argo CD converges the cluster to git
 
 #### Scenario: Restore drill
-- **WHEN** the drill restores the latest archive on a scratch VM
-- **THEN** the API server starts and lists the cluster's namespaces, and the drill is logged with its date and duration
+- **WHEN** the latest copy is restored to a scratch VM with the network unplugged
+- **THEN** etcd starts and the drill is logged with its date and duration
 
 ### Requirement: brassberry-24 is a plain worker
 After the soak period brassberry-24 SHALL be a worker with no control plane component and no master taint.
