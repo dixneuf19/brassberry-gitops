@@ -1,4 +1,4 @@
-FROM ghcr.io/padok-team/burrito:v0.15.0@sha256:124e57acd29aefe4d5d727be79cda7bcb5efc70de9702d1c1d7827b64202ceb9
+FROM ghcr.io/padok-team/burrito:v0.16.0@sha256:bdb88d91221809f8cdf796c7cd8704ac14b2c63e829ca92ede1ffa604d8a94b1
 
 USER root
 # Tools for the terraform/cloud local-exec scripts (tailnet-adopt.sh, public-check.sh).
