@@ -4,5 +4,5 @@ helm:
     value: ghcr.io/dixneuf19/vitry-auberge-bot
     forcestring: true
   - name: generic.image.tag
-    value: main@sha256:eec9588a11d70f8b78db0e3ea1402854297019e5b84c8f82bd873ecaf01b630b
+    value: main@sha256:7426bfde3c335c826ea65941a6b4fbf498078e14fded17463a78f5074e2af9b3
     forcestring: true
