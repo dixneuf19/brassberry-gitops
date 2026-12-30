@@ -1,6 +1,6 @@
 dependencies:
 - name: navidrome
   repository: https://djjudas21.github.io/charts/
-  version: 6.8.8
-digest: sha256:edb5d71e13e9003dfa9b51ad44b1ebc39842d005829eb9f269f86e390e382660
-generated: "2026-12-05T05:54:30.222326465Z"
+  version: 6.8.10
+digest: sha256:553d5b16c592a1dc64289fcc48c0029f4a55a1dffa051b05842c8c54ba996c99
+generated: "2026-12-30T00:37:30.899710666Z"
