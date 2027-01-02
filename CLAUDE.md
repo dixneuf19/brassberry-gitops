@@ -35,6 +35,7 @@ cd terraform/proxmox && terraform plan    # Proxmox VMs, storage, users
 cd terraform/cloud && terraform plan      # Oracle Cloud ARM + DigitalOcean + Gandi DNS
 cd terraform/bitwarden && terraform plan  # Bitwarden Secrets Manager secrets
 cd terraform/cloudflare && terraform plan # Cloudflare Email Routing (mangococo.fr)
+cd terraform/cloudflare-tokens && terraform plan # Cloudflare tokens (admin token, applied by hand)
 ```
 
 All Terraform state is stored in a Scaleway S3 bucket. Credentials are injected via `direnv` from the `scw` CLI (see `.envrc.example`).
@@ -77,6 +78,7 @@ Image updates are handled by ArgoCD Image Updater (configured via ImageUpdater C
 - **`terraform/cloud/`** — Cloud worker nodes (Oracle Cloud ARM, DigitalOcean droplet, Gandi DNS).
 - **`terraform/bitwarden/`** — Secrets in Bitwarden Secrets Manager.
 - **`terraform/cloudflare/`**: Cloudflare Email Routing for mangococo.fr (multi-destination forwarding via an Email Worker).
+- **`terraform/cloudflare-tokens/`**: Cloudflare API tokens, created with the admin token (`cloudflare-token-admin` in Bitwarden). `terraform/cloudflare` reads its token from this root's state. Applied by hand, not by Burrito.
 - **`cluster/`** — k0s cluster config (`k0sctl.yaml`).
 - **`raspberry-pi/`** — Pi provisioning (cloud-init templates, image customization scripts).
 - **`ansible/`** — Inventory and ALL playbooks, prefixed by area (`cluster-*`, `proxmox-*`, `pi-*`, generic). All nodes are on the Tailscale mesh VPN.
@@ -104,6 +106,8 @@ Addresses like `contact@mangococo.fr` forward to several mailboxes through a Clo
 3. Tell the user that each new destination must click the Cloudflare verification email before it receives anything
 
 A destination that already exists in Cloudflare (created by hand) needs an `import` block first, or the apply fails on a duplicate.
+
+**Cloudflare API calls:** never use the admin token directly and never print a token. For any direct call, mint a short-lived token with only the permissions the call needs: `terraform/cloudflare/scripts/cf-token.py run --account "<group>" --zone "<group>" -- <command>` (the command gets `CLOUDFLARE_API_TOKEN`, the token is deleted after; `cf-token.py permissions <filter>` lists group names). A permission `terraform/cloudflare` needs goes in `terraform/cloudflare-tokens/tokens.tf`, applied by hand first.
 
 `cimetiere@mangococo.fr` (alias `ragots@`) is an anonymous members-only mailing list: the Worker re-sends each message from the list address (`terraform/cloudflare/ragots.tf`). Members live in the Bitwarden secret `ragots-members`: edit them with `terraform/cloudflare/scripts/ragots.py list|add|rm`, then apply the same way. New members also need to click the verification email.
 
